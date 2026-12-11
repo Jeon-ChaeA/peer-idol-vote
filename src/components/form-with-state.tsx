@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 
-type Result = { ok?: boolean; error?: string };
+type Result = { ok?: boolean; error?: string; message?: string };
 
 /** Server Action 폼: 에러 표시 + 성공하면 입력칸 비우기 */
 export function FormWithState({
@@ -27,6 +27,7 @@ export function FormWithState({
         {children}
       </fieldset>
       {state.error && <p className="w-full text-sm text-coral">{state.error}</p>}
+      {state.ok && state.message && <p className="w-full text-sm text-sky">{state.message}</p>}
     </form>
   );
 }

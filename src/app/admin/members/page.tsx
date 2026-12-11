@@ -4,7 +4,7 @@ import { listMembers, listMemberTokens } from "@/lib/data";
 import { ActionButton } from "@/components/action-button";
 import { CopyButton } from "@/components/copy-button";
 import { FormWithState } from "@/components/form-with-state";
-import { addMember, regenerateLink, setMemberActive, setMemberRole } from "../actions";
+import { addMember, addMembersBulk, regenerateLink, setMemberActive, setMemberRole } from "../actions";
 import { MasterGate } from "../master-gate";
 
 export default function MembersPage() {
@@ -29,7 +29,31 @@ async function Members() {
   return (
     <div className="space-y-6">
       <section className="card">
-        <h2 className="text-lg font-bold">직원 등록</h2>
+        <h2 className="text-lg font-bold">명단 한 번에 등록</h2>
+        <p className="mt-1 text-sm text-muted">
+          엑셀이나 메신저에서 이름 목록을 복사해 붙여 넣으세요. 한 줄에 한 명이에요. 이메일은 없어도 돼요.
+        </p>
+        <FormWithState action={addMembersBulk} className="mt-4 flex flex-col gap-3">
+          <textarea
+            name="roster"
+            required
+            rows={6}
+            placeholder={"김민호\n이서연\n박지훈, jh.park@seaburysolutions.com"}
+            className="input resize-y font-mono text-sm leading-relaxed"
+          />
+          <div>
+            <button className="btn-primary">명단 등록</button>
+          </div>
+        </FormWithState>
+        <p className="mt-3 text-xs text-muted">
+          같은 이름이 이미 있으면 건너뛰어요. 등록하면 각자의 투표 링크가 자동으로 만들어져요.
+        </p>
+      </section>
+
+      <details className="card group">
+        <summary className="cursor-pointer list-none text-lg font-bold">
+          한 명씩 등록 <span className="text-sm font-normal text-muted">(마스터 추가할 때)</span>
+        </summary>
         <FormWithState action={addMember} className="mt-4 flex flex-wrap gap-3">
           <input name="name" required placeholder="이름" className="input w-32 sm:w-40" />
           <input name="email" type="email" placeholder="이메일 (마스터만 필수)" className="input min-w-0 flex-1" />
@@ -39,10 +63,8 @@ async function Members() {
           </select>
           <button className="btn-primary">등록</button>
         </FormWithState>
-        <p className="mt-3 text-xs text-muted">
-          직원은 이름만 있으면 돼요. 등록하면 개인 투표 링크가 자동으로 만들어져요.
-        </p>
-      </section>
+        <p className="mt-3 text-xs text-muted">마스터는 로그인할 이메일이 필요해요.</p>
+      </details>
 
       <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-3">

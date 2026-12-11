@@ -6,18 +6,18 @@ import { randomBytes } from "node:crypto";
 import { db } from "@/lib/supabase/admin";
 import { countActiveMembers, getOpenRound, getPoll, getStandings, listRounds } from "@/lib/data";
 
-export type ActionResult = { ok?: boolean; error?: string };
+export type ActionResult = { ok?: boolean; error?: string; message?: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** 마스터 확인 + 에러를 화면용 메시지로 바꾸는 공통 래퍼 */
-async function run(fn: () => Promise<string | void>): Promise<ActionResult> {
+/** 마스터 확인 + 에러를 화면용 메시지로 바꾸는 공통 래퍼. fn이 문자열을 주면 에러, {message}면 성공 메시지 */
+async function run(fn: () => Promise<string | void | { message: string }>): Promise<ActionResult> {
   try {
     await assertMaster();
-    const err = await fn();
-    if (err) return { error: err };
+    const res = await fn();
+    if (typeof res === "string") return { error: res };
     refresh();
-    return { ok: true };
+    return { ok: true, message: res?.message };
   } catch (e) {
     if (e instanceof AuthError) return { error: e.message };
     console.error(e);
@@ -40,6 +40,51 @@ export async function addMember(_prev: ActionResult, formData: FormData): Promis
       .insert({ name, email: emailRaw || null, role });
     if (error?.code === "23505") return "이미 등록된 이메일이에요.";
     if (error) throw error;
+  });
+}
+
+/**
+ * 명단 한 번에 등록. 한 줄에 한 명, "이름" 또는 "이름, 이메일"(쉼표·탭 구분).
+ * 이미 같은 이름이 있으면 건너뛴다(같은 목록을 두 번 붙여 넣어도 중복되지 않게).
+ */
+export async function addMembersBulk(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const raw = String(formData.get("roster") ?? "");
+    const rows = raw
+      .split(/\r?\n/)
+      .map((line) => line.split(/[,\t]/).map((c) => c.trim()))
+      .filter(([name]) => name);
+    if (rows.length === 0) return "이름을 한 줄에 한 명씩 붙여 넣어 주세요.";
+
+    const bad = rows.find(([, email]) => email && !EMAIL_RE.test(email.toLowerCase()));
+    if (bad) return `이메일 형식을 확인해 주세요: ${bad[0]}, ${bad[1]}`;
+
+    const { data: existing } = await db().from("members").select("name, email");
+    const names = new Set(((existing ?? []) as { name: string }[]).map((m) => m.name));
+    const emails = new Set(
+      ((existing ?? []) as { email: string | null }[]).map((m) => m.email).filter(Boolean) as string[],
+    );
+
+    const toInsert: { name: string; email: string | null }[] = [];
+    let skipped = 0;
+    for (const [name, emailRaw] of rows) {
+      const email = emailRaw ? emailRaw.toLowerCase() : null;
+      if (names.has(name) || (email && emails.has(email))) {
+        skipped++;
+        continue;
+      }
+      names.add(name);
+      if (email) emails.add(email);
+      toInsert.push({ name, email });
+    }
+
+    if (toInsert.length > 0) {
+      const { error } = await db().from("members").insert(toInsert);
+      if (error) throw error;
+    }
+    return {
+      message: `${toInsert.length}명 등록했어요.${skipped ? ` 이미 있는 ${skipped}명은 건너뛰었어요.` : ""}`,
+    };
   });
 }
 
