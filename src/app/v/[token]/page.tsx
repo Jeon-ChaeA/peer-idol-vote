@@ -4,6 +4,7 @@ import { getMemberByToken } from "@/lib/auth";
 import { getCommentsFor, hasParticipated, listMembers, listMyAwards, listNotifications, listVotingPolls } from "@/lib/data";
 import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 import { VoteForm } from "./vote-form";
+import { requiredPicks } from "@/lib/rules";
 import { MarkRead } from "./mark-read";
 import { RankIcon } from "@/components/rank-icon";
 import { BellRinging, CalendarBlank, CheckCircle, LinkBreak } from "@phosphor-icons/react/ssr";
@@ -114,6 +115,9 @@ async function Personal({ params }: { params: PageProps<"/v/[token]">["params"] 
               {round.kind === "runoff" && (
                 <p className="mt-2 text-sm text-soft">1등이 동점이라 결선을 진행해요. 아래 후보 중 한 명을 골라 주세요.</p>
               )}
+              {round.kind === "main" && (
+                <p className="mt-2 text-sm text-soft">함께 일하며 빛났던 동료 {requiredPicks("main", members.length - 1)}명을 추천해 주세요.</p>
+              )}
               <div className="mt-6">
                 {done ? (
                   <div className="notice-done">
@@ -124,7 +128,12 @@ async function Personal({ params }: { params: PageProps<"/v/[token]">["params"] 
                 ) : options.length === 0 ? (
                   <p className="text-sm text-muted">선택할 수 있는 동료가 없어요.</p>
                 ) : (
-                  <VoteForm token={token} roundId={round.id} options={options} />
+                  <VoteForm
+                    token={token}
+                    roundId={round.id}
+                    options={options}
+                    picks={requiredPicks(round.kind, options.length)}
+                  />
                 )}
               </div>
             </section>
