@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import {
   countParticipations,
-  getCommentsFor,
+  getMessagesFor,
   getOpenRound,
   getPoll,
   getStandings,
@@ -157,7 +157,7 @@ async function PollDetail({
         {poll.status === "closed" && standings?.status === "final" && (
           <>
             <p className="text-sm text-muted">
-              순위가 확정되었어요. 결과를 확인한 뒤 전송하면 1·2·3등에게만 알림과 코멘트가 공개돼요.
+              순위가 확정되었어요. 결과를 확인한 뒤 [결과 공유]를 누르면 모든 직원이 자기에게 온 롤링페이퍼를 보고, 1·2·3등에게는 순위도 알려져요.
             </p>
             <div className="flex flex-wrap gap-3">
               {!showResults && (
@@ -168,9 +168,9 @@ async function PollDetail({
               <ActionButton
                 action={publishResults.bind(null, id)}
                 variant="primary"
-                confirmText="결과를 전송할까요? 1·2·3등에게 알림이 가고, 되돌릴 수 없어요."
+                confirmText="결과를 공유할까요? 모든 직원에게 알림이 가고, 되돌릴 수 없어요."
               >
-                결과 전송
+                결과 공유
               </ActionButton>
             </div>
           </>
@@ -179,7 +179,7 @@ async function PollDetail({
         {poll.status === "published" && (
           <div className="flex items-center gap-3">
             <p className="text-sm text-muted">
-              결과를 전송했어요
+              결과를 공유했어요
               {poll.published_at &&
                 ` (${new Date(poll.published_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })})`}
               .
@@ -206,7 +206,7 @@ async function PollDetail({
           <h2 className="-mt-2 text-2xl font-extrabold tracking-tight">결과</h2>
           {await Promise.all(
             standings.placements.map(async (p) => {
-              const comments = await getCommentsFor(id, p.memberId);
+              const comments = await getMessagesFor(id, p.memberId);
               return (
                 <div key={p.memberId} className={`card ${p.rank === 1 ? "card-glow" : ""}`}>
                   <p className="text-2xl font-extrabold tracking-tight">
@@ -223,7 +223,7 @@ async function PollDetail({
               );
             }),
           )}
-          <p className="text-xs text-muted">코멘트는 작성자 정보 없이 무작위 순서로 보여요.</p>
+          <p className="text-xs text-muted">1~3등이 받은 롤링페이퍼예요. 작성자 정보 없이 무작위 순서로 보여요.</p>
         </section>
       )}
     </div>

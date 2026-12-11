@@ -202,7 +202,7 @@ export async function acceptTie(pollId: string): Promise<ActionResult> {
 export async function publishResults(pollId: string): Promise<ActionResult> {
   return run(async () => {
     const poll = await getPoll(pollId);
-    if (poll?.status !== "closed") return "마감된 투표만 결과를 전송할 수 있어요.";
+    if (poll?.status !== "closed") return "마감된 투표만 결과를 공유할 수 있어요.";
     const standings = await getStandings(poll);
     if (standings.status === "needs_runoff") return "1등이 동점이에요. 결선투표를 하거나 동점을 확정해 주세요.";
     if (standings.status === "no_votes") return "투표가 한 표도 없어요.";
@@ -215,7 +215,7 @@ export async function publishResults(pollId: string): Promise<ActionResult> {
       .eq("status", "closed")
       .select("id");
     if (claim.error) throw claim.error;
-    if (!claim.data?.length) return "이미 전송된 투표예요.";
+    if (!claim.data?.length) return "이미 공유된 투표예요.";
 
     try {
       const placements = standings.placements;
@@ -223,9 +223,14 @@ export async function publishResults(pollId: string): Promise<ActionResult> {
         .from("results")
         .insert(placements.map((p) => ({ poll_id: pollId, member_id: p.memberId, rank: p.rank })));
       if (r1.error) throw r1.error;
+      // 모든 활성 직원에게 "롤링페이퍼 도착" 알림, 1~3등에게는 수상 알림을 추가로
+      const { data: everyone } = await db().from("members").select("id").eq("active", true);
       const r2 = await db()
         .from("notifications")
-        .insert(placements.map((p) => ({ member_id: p.memberId, kind: "award", poll_id: pollId })));
+        .insert([
+          ...((everyone ?? []) as { id: string }[]).map((m) => ({ member_id: m.id, kind: "paper", poll_id: pollId })),
+          ...placements.map((p) => ({ member_id: p.memberId, kind: "award", poll_id: pollId })),
+        ]);
       if (r2.error) throw r2.error;
     } catch (e) {
       await db().from("results").delete().eq("poll_id", pollId);

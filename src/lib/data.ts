@@ -116,30 +116,32 @@ export async function getStandings(poll: Poll): Promise<Standings> {
   return computeStandings(tallies, poll.tie_accepted);
 }
 
-/** 특정 직원이 이 투표(모든 라운드)에서 받은 코멘트 — 복호화 후 무작위 순서 */
-export async function getCommentsFor(pollId: string, memberId: string): Promise<string[]> {
+/** 특정 직원이 이 투표에서 받은 롤링페이퍼 — 복호화 후 무작위 순서 */
+export async function getMessagesFor(pollId: string, memberId: string): Promise<string[]> {
   const roundIds = (await listRounds(pollId)).map((r) => r.id);
   if (roundIds.length === 0) return [];
   const rows = must(
     await db()
-      .from("ballots")
-      .select("comment_ciphertext")
+      .from("messages")
+      .select("body_ciphertext")
       .in("round_id", roundIds)
-      .eq("nominee_id", memberId),
-  ) as { comment_ciphertext: string }[];
-  return shuffle(rows.map((r) => decryptComment(r.comment_ciphertext)));
+      .eq("recipient_id", memberId),
+  ) as { body_ciphertext: string }[];
+  return shuffle(rows.map((r) => decryptComment(r.body_ciphertext)));
 }
 
 // ─────────────────────────────── 결과·알림
-export async function listMyAwards(memberId: string) {
-  const rows = must(
-    await db()
-      .from("results")
-      .select("rank, poll_id, polls!inner(id, title, status, published_at)")
-      .eq("member_id", memberId)
-      .eq("polls.status", "published"),
-  ) as unknown as { rank: number; poll_id: string; polls: Pick<Poll, "id" | "title" | "published_at"> }[];
-  return rows.sort((a, b) => (b.polls.published_at ?? "").localeCompare(a.polls.published_at ?? ""));
+/** 결과가 공유된 투표들(최근순)과, 그중 내가 받은 순위(없으면 null) */
+export async function listPublishedForMe(memberId: string) {
+  const polls = must(
+    await db().from("polls").select("*").eq("status", "published").order("published_at", { ascending: false }).limit(5),
+  ) as Poll[];
+  if (polls.length === 0) return [];
+  const results = must(
+    await db().from("results").select("poll_id, rank").eq("member_id", memberId).in("poll_id", polls.map((p) => p.id)),
+  ) as { poll_id: string; rank: number }[];
+  const rankOf = new Map(results.map((r) => [r.poll_id, r.rank]));
+  return polls.map((poll) => ({ poll, rank: rankOf.get(poll.id) ?? null }));
 }
 
 export type Notification = {

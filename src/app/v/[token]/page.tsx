@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getMemberByToken } from "@/lib/auth";
-import { getCommentsFor, hasParticipated, listMembers, listMyAwards, listNotifications, listVotingPolls } from "@/lib/data";
+import {
+  getMessagesFor,
+  hasParticipated,
+  listMembers,
+  listNotifications,
+  listPublishedForMe,
+  listVotingPolls,
+} from "@/lib/data";
 import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
-import { VoteForm } from "./vote-form";
 import { requiredPicks } from "@/lib/rules";
-import { MarkRead } from "./mark-read";
 import { RankIcon } from "@/components/rank-icon";
-import { BellRinging, CalendarBlank, CheckCircle, LinkBreak } from "@phosphor-icons/react/ssr";
+import { BellRinging, CalendarBlank, CheckCircle, LinkBreak, Envelope } from "@phosphor-icons/react/ssr";
+import { VoteFormLazy } from "./vote-form-lazy";
+import { MarkRead } from "./mark-read";
 
 export const metadata: Metadata = {
   title: APP_NAME,
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
-
 
 export default function PersonalPage({ params }: PageProps<"/v/[token]">) {
   return (
@@ -42,20 +48,21 @@ async function Personal({ params }: { params: PageProps<"/v/[token]">["params"] 
     );
   }
 
-  const [voting, members, awards, notifications] = await Promise.all([
+  const [voting, members, published, notifications] = await Promise.all([
     listVotingPolls(),
     listMembers(true),
-    listMyAwards(me.id),
+    listPublishedForMe(me.id),
     listNotifications(me.id),
   ]);
-  const awardsWithComments = await Promise.all(
-    awards.map(async (a) => ({ ...a, comments: await getCommentsFor(a.poll_id, me.id) })),
+  const papers = await Promise.all(
+    published.map(async (p) => ({ ...p, messages: await getMessagesFor(p.poll.id, me.id) })),
   );
-  const unread = notifications.filter((n) => !n.read_at && n.kind === "award");
+  const hasUnread = notifications.some((n) => !n.read_at);
+  const others = members.filter((m) => m.id !== me.id).map((m) => ({ id: m.id, name: m.name }));
 
   return (
     <div className="space-y-8">
-      <MarkRead token={token} hasUnread={unread.length > 0} />
+      <MarkRead token={token} hasUnread={hasUnread} />
 
       <header>
         <span className="pill">익명 동료 투표</span>
@@ -65,74 +72,45 @@ async function Personal({ params }: { params: PageProps<"/v/[token]">["params"] 
         </p>
       </header>
 
-      {unread.length > 0 && (
+      {hasUnread && (
         <div className="notice-award">
           <BellRinging size={28} weight="fill" className="shrink-0 text-coral" />
           <div>
-            <p className="font-bold text-white">결과가 도착했어요!</p>
-            <p className="text-sm text-soft">동료들이 {me.name}님께 보낸 이야기를 아래에서 확인해 보세요.</p>
+            <p className="font-bold text-white">결과가 공유되었어요!</p>
+            <p className="text-sm text-soft">동료들이 {me.name}님께 남긴 롤링페이퍼를 아래에서 확인해 보세요.</p>
           </div>
         </div>
       )}
 
-      {awardsWithComments.map((a) => (
-        <section key={a.poll_id} className="card card-glow">
-          <p className="eyebrow">{a.polls.title}</p>
-          <h2 className="mt-3 text-2xl font-extrabold tracking-tight">
-            <RankIcon rank={a.rank} /> {a.rank}등으로 선정되었어요
-          </h2>
-          <p className="mt-1 text-sm text-muted">작성자 정보 없이, 무작위 순서로 보여 드려요.</p>
-          <ul className="mt-6 space-y-3">
-            {a.comments.map((c, i) => (
-              <li key={i} className="quote">
-                {c}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-
-      {voting.length === 0 && awardsWithComments.length === 0 && (
-        <div className="card text-center">
-          <CalendarBlank size={40} className="mx-auto mb-3 text-muted" />
-          <p className="font-bold">지금 진행 중인 투표가 없어요</p>
-          <p className="mt-2 text-sm text-muted">투표가 열리면 이 링크로 다시 들어와 주세요.</p>
-        </div>
-      )}
-
+      {/* 진행 중인 투표 */}
       {await Promise.all(
         voting.map(async ({ poll, round }) => {
           const done = await hasParticipated(round.id, me.id);
-          const pool = round.candidate_ids ? members.filter((m) => round.candidate_ids!.includes(m.id)) : members;
-          const options = pool.filter((m) => m.id !== me.id).map((m) => ({ id: m.id, name: m.name }));
+          const candidates = round.candidate_ids
+            ? others.filter((m) => round.candidate_ids!.includes(m.id))
+            : others;
 
           return (
             <section key={round.id} className="card">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="eyebrow">{round.kind === "runoff" ? "RUNOFF · 결선투표" : "VOTE · 투표"}</p>
-              </div>
+              <p className="eyebrow">{round.kind === "runoff" ? "RUNOFF · 결선투표" : "ROLLING PAPER · 최애 픽"}</p>
               <h2 className="mt-2 text-2xl font-extrabold tracking-tight">{poll.title}</h2>
-              {round.kind === "runoff" && (
-                <p className="mt-2 text-sm text-soft">1등이 동점이라 결선을 진행해요. 아래 후보 중 한 명을 골라 주세요.</p>
-              )}
-              {round.kind === "main" && (
-                <p className="mt-2 text-sm text-soft">함께 일하며 빛났던 동료 {requiredPicks("main", members.length - 1)}명을 추천해 주세요.</p>
-              )}
               <div className="mt-6">
                 {done ? (
                   <div className="notice-done">
                     <CheckCircle size={36} weight="fill" className="mx-auto mb-2 text-sky" />
                     <p className="font-bold text-white">이미 참여했어요</p>
-                    <p className="mt-1 text-sm text-soft">결과 발표를 기다려 주세요.</p>
+                    <p className="mt-1 text-sm text-soft">결과가 공유되면 이 링크에서 확인할 수 있어요.</p>
                   </div>
-                ) : options.length === 0 ? (
+                ) : candidates.length === 0 ? (
                   <p className="text-sm text-muted">선택할 수 있는 동료가 없어요.</p>
                 ) : (
-                  <VoteForm
+                  <VoteFormLazy
                     token={token}
                     roundId={round.id}
-                    options={options}
-                    picks={requiredPicks(round.kind, options.length)}
+                    kind={round.kind}
+                    colleagues={round.kind === "main" ? others : []}
+                    candidates={candidates}
+                    picks={requiredPicks(round.kind, candidates.length)}
                   />
                 )}
               </div>
@@ -141,8 +119,44 @@ async function Personal({ params }: { params: PageProps<"/v/[token]">["params"] 
         }),
       )}
 
-      <p className="text-center text-xs text-muted">
-        이 링크는 {me.name}님 전용이에요. 다른 사람과 공유하지 마세요.
+      {/* 공유된 결과: 나에게 온 롤링페이퍼 */}
+      {papers.map(({ poll, rank, messages }) => (
+        <section key={poll.id} className={`card ${rank ? "card-glow" : ""}`}>
+          <p className="eyebrow">ROLLING PAPER · {poll.title}</p>
+          {rank ? (
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight">
+              <RankIcon rank={rank} /> 동료들의 최애 {rank}등으로 뽑혔어요
+            </h2>
+          ) : (
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight">{me.name}님에게 온 롤링페이퍼</h2>
+          )}
+          <p className="mt-1 text-sm text-muted">
+            {messages.length}장 · 작성자 정보 없이, 무작위 순서로 보여 드려요.
+          </p>
+          {messages.length === 0 ? (
+            <p className="mt-6 text-sm text-muted">아직 받은 글이 없어요.</p>
+          ) : (
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {messages.map((m, i) => (
+                <li key={i} className="quote">
+                  {m}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+
+      {voting.length === 0 && papers.length === 0 && (
+        <div className="card text-center">
+          <CalendarBlank size={40} className="mx-auto mb-3 text-muted" />
+          <p className="font-bold">지금 진행 중인 투표가 없어요</p>
+          <p className="mt-2 text-sm text-muted">투표가 열리면 이 링크로 다시 들어와 주세요.</p>
+        </div>
+      )}
+
+      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted">
+        <Envelope size={14} /> 이 링크는 {me.name}님 전용이에요. 다른 사람과 공유하지 마세요.
       </p>
     </div>
   );
