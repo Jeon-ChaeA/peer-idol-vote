@@ -32,7 +32,7 @@ async function Polls() {
       <section className="card">
         <h2 className="text-lg font-bold">새 투표 만들기</h2>
         <FormWithState action={createPoll} className="mt-4 flex flex-wrap gap-3">
-          <input name="title" required placeholder="예: 2026 올해의 동료" className="input min-w-0 flex-1" />
+          <input name="title" required placeholder="예: 2026 동료들의 우상" className="input min-w-0 flex-1" />
           <button className="btn-primary">만들기</button>
         </FormWithState>
       </section>
