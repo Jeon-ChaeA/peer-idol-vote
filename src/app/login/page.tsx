@@ -1,14 +1,20 @@
 import { Suspense } from "react";
+import { APP_NAME } from "@/lib/brand";
 import { LoginForm } from "./login-form";
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="mx-auto w-full max-w-sm px-4 py-16">
-      <h1 className="text-center text-2xl font-bold">동료들의 우상 ✨</h1>
-      <p className="mt-2 mb-8 text-center text-sm text-muted">
-        등록된 회사 이메일로 로그인 링크를 보내 드려요.
-      </p>
-      <Suspense fallback={<div className="card h-40" />}>
+    <main className="mx-auto w-full max-w-md px-5 py-20">
+      <div className="text-center">
+        <span className="pill">마스터 전용</span>
+        <h1 className="mt-5 text-3xl font-extrabold tracking-tight">{APP_NAME}</h1>
+        <p className="mt-3 mb-10 text-sm text-muted">
+          관리 화면은 마스터만 들어갈 수 있어요.
+          <br />
+          직원은 마스터에게 받은 개인 투표 링크로 참여해 주세요.
+        </p>
+      </div>
+      <Suspense fallback={<div className="card h-48" />}>
         <Form searchParams={searchParams} />
       </Suspense>
     </main>

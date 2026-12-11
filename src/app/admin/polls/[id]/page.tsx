@@ -7,8 +7,10 @@ import {
   getPoll,
   getStandings,
   listMembers,
+  listMemberTokens,
   listRounds,
 } from "@/lib/data";
+import { getCurrentMaster } from "@/lib/auth";
 import { ActionButton } from "@/components/action-button";
 import {
   acceptTie,
@@ -25,9 +27,9 @@ const MEDAL: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
 export default function PollPage({ params, searchParams }: PageProps<"/admin/polls/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10">
-      <Link href="/admin" className="text-sm text-muted hover:text-brand">
-        ← 관리
+    <main className="page-wide">
+      <Link href="/admin" className="text-sm text-muted hover:text-white">
+        ← 투표 관리
       </Link>
       <Suspense fallback={<div className="card mt-4 h-64 animate-pulse" />}>
         <MasterGate>
@@ -50,24 +52,30 @@ async function PollDetail({
   const poll = await getPoll(id);
   if (!poll) return <p className="card mt-4 text-center text-muted">투표를 찾을 수 없어요.</p>;
 
-  const [rounds, openRound, members] = await Promise.all([listRounds(id), getOpenRound(id), listMembers()]);
+  const [rounds, openRound, members, tokens, me] = await Promise.all([
+    listRounds(id),
+    getOpenRound(id),
+    listMembers(),
+    listMemberTokens(),
+    getCurrentMaster(),
+  ]);
   const nameOf = (mid: string) => members.find((m) => m.id === mid)?.name ?? "(알 수 없음)";
   const participated = openRound ? await countParticipations(openRound.id) : 0;
   const standings = poll.status === "closed" || poll.status === "published" ? await getStandings(poll) : null;
 
   return (
-    <div className="mt-2 space-y-6">
-      <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-bold">{poll.title}</h1>
+    <div className="mt-4 space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-3xl font-extrabold tracking-tight">{poll.title}</h1>
         <StatusBadge status={poll.status} />
       </div>
 
       {/* 진행 상태 + 다음 행동 */}
-      <section className="card space-y-4">
+      <section className="card space-y-5">
         {poll.status === "draft" && (
           <>
             <p className="text-sm text-muted">시작하면 활성 직원 모두가 투표할 수 있어요.</p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-3">
               <ActionButton action={openPoll.bind(null, id)} variant="primary" confirmText="투표를 시작할까요?">
                 투표 시작
               </ActionButton>
@@ -86,18 +94,24 @@ async function PollDetail({
                   ? `결선투표 진행 중 · 후보: ${openRound.candidate_ids?.map(nameOf).join(", ")}`
                   : "1라운드 진행 중"}
               </p>
-              <p className="mt-1 text-3xl font-bold">
+              <p className="mt-2 text-4xl font-extrabold tracking-tight">
                 {participated}
                 <span className="text-lg text-muted"> / {openRound.eligible_count}명 참여</span>
               </p>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-soft">
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full bg-brand"
+                  className="h-full rounded-full bg-coral shadow-[0_0_12px_rgb(238_118_94/0.6)]"
                   style={{ width: `${Math.min(100, (participated / Math.max(1, openRound.eligible_count)) * 100)}%` }}
                 />
               </div>
               <p className="mt-2 text-xs text-muted">누가 참여했는지는 표시하지 않아요.</p>
             </div>
+            <div className="flex flex-wrap gap-3">
+              {me && tokens[me.id] && (
+                <Link href={`/v/${tokens[me.id]}`} className="btn-secondary">
+                  내 링크로 투표하기
+                </Link>
+              )}
             <ActionButton
               action={closeCurrentRound.bind(null, id)}
               variant="primary"
@@ -105,18 +119,19 @@ async function PollDetail({
             >
               투표 마감
             </ActionButton>
+            </div>
           </>
         )}
 
         {poll.status === "closed" && standings?.status === "needs_runoff" && (
           <>
-            <p className="font-semibold">
+            <p className="text-lg font-bold">
               1등이 동점이에요: {standings.tied.map(nameOf).join(", ")}
             </p>
             <p className="text-sm text-muted">
               결선투표를 열면 동점자만 후보로 올라가고 전 직원이 다시 투표해요. 동점자 본인은 자기를 뽑을 수 없어요.
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3">
               <ActionButton
                 action={startRunoff.bind(null, id)}
                 variant="primary"
@@ -143,7 +158,7 @@ async function PollDetail({
             <p className="text-sm text-muted">
               순위가 확정되었어요. 결과를 확인한 뒤 전송하면 1·2·3등에게만 알림과 코멘트가 공개돼요.
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3">
               {!showResults && (
                 <Link href={`/admin/polls/${id}?results=1`} className="btn-secondary">
                   결과 보기
@@ -186,18 +201,19 @@ async function PollDetail({
       {/* 결과 보기 */}
       {showResults && standings?.status === "final" && (
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold">결과</h2>
+          <p className="eyebrow">RESULTS</p>
+          <h2 className="-mt-2 text-2xl font-extrabold tracking-tight">결과</h2>
           {await Promise.all(
             standings.placements.map(async (p) => {
               const comments = await getCommentsFor(id, p.memberId);
               return (
-                <div key={p.memberId} className="card">
-                  <p className="text-xl font-bold">
+                <div key={p.memberId} className={`card ${p.rank === 1 ? "card-glow" : ""}`}>
+                  <p className="text-2xl font-extrabold tracking-tight">
                     {MEDAL[p.rank]} {p.rank}등 · {nameOf(p.memberId)}
                   </p>
-                  <ul className="mt-4 space-y-2">
+                  <ul className="mt-5 space-y-3">
                     {comments.map((c, i) => (
-                      <li key={i} className="whitespace-pre-wrap rounded-xl bg-brand-soft px-4 py-3 text-sm leading-relaxed">
+                      <li key={i} className="quote">
                         {c}
                       </li>
                     ))}

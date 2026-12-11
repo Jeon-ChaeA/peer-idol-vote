@@ -20,11 +20,12 @@ export async function requestLoginLink(_prev: LoginState, formData: FormData): P
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return { error: "이메일 형식을 확인해 주세요." };
 
-  // 등록된 직원에게만 메일을 보낸다. 등록 여부는 응답으로 알려 주지 않는다(계정 추측 방지).
+  // 등록된 마스터에게만 메일을 보낸다. 등록 여부는 응답으로 알려 주지 않는다(계정 추측 방지).
   const { data: member } = await db()
     .from("members")
     .select("id")
     .eq("email", email)
+    .eq("role", "master")
     .eq("active", true)
     .maybeSingle();
 

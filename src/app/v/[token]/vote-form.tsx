@@ -8,15 +8,16 @@ const COMMENT_MAX = 500;
 
 type Option = { id: string; name: string };
 
-export function VoteForm({ roundId, options }: { roundId: string; options: Option[] }) {
-  const [state, action, pending] = useActionState<VoteState, FormData>(submitVote, {});
+export function VoteForm({ token, roundId, options }: { token: string; roundId: string; options: Option[] }) {
+  const [state, action, pending] = useActionState<VoteState, FormData>(submitVote.bind(null, token), {});
   const [comment, setComment] = useState("");
 
   if (state.ok) {
     return (
-      <p className="rounded-xl bg-brand-soft px-4 py-6 text-center font-semibold text-brand">
-        투표 완료! 소중한 한 표 고마워요 💜
-      </p>
+      <div className="notice-done">
+        <p className="text-lg font-bold text-white">투표 완료!</p>
+        <p className="mt-1 text-sm text-soft">소중한 한 표 고마워요. 결과 발표를 기다려 주세요.</p>
+      </div>
     );
   }
 
@@ -26,13 +27,13 @@ export function VoteForm({ roundId, options }: { roundId: string; options: Optio
       onSubmit={(e) => {
         if (!confirm("제출한 뒤에는 수정할 수 없어요. 제출할까요?")) e.preventDefault();
       }}
-      className="space-y-4"
+      className="space-y-5"
     >
       <input type="hidden" name="roundId" value={roundId} />
 
       <label className="block">
-        <span className="text-sm font-medium">누가 우리의 우상인가요?</span>
-        <select name="nomineeId" required defaultValue="" className="input mt-1">
+        <span className="label">누구를 추천하고 싶나요?</span>
+        <select name="nomineeId" required defaultValue="" className="input mt-2">
           <option value="" disabled>
             동료를 선택해 주세요
           </option>
@@ -45,7 +46,7 @@ export function VoteForm({ roundId, options }: { roundId: string; options: Optio
       </label>
 
       <label className="block">
-        <span className="text-sm font-medium">그렇게 생각한 이유</span>
+        <span className="label">그렇게 생각한 이유</span>
         <textarea
           name="comment"
           required
@@ -54,23 +55,23 @@ export function VoteForm({ roundId, options }: { roundId: string; options: Optio
           rows={5}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="이 동료의 어떤 모습이 멋졌나요?"
-          className="input mt-1 resize-y"
+          placeholder="이 동료를 추천하는 이유를 적어 주세요"
+          className="input mt-2 resize-y leading-relaxed"
         />
         <span className="mt-1 block text-right text-xs text-muted">
-          {comment.trim().length} / {COMMENT_MAX}자 (최소 {COMMENT_MIN}자)
+          {comment.trim().length} / {COMMENT_MAX}자 · 최소 {COMMENT_MIN}자
         </span>
       </label>
 
-      <p className="rounded-lg bg-canvas px-3 py-2 text-xs text-muted">
+      <p className="rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-muted">
         🔒 누가 누구를 뽑았는지는 마스터를 포함해 아무도 볼 수 없어요. 코멘트는 작성자 정보 없이 그대로
         전달되니, 내용으로 내가 드러나지 않게 써 주세요.
       </p>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      {state.error && <p className="text-sm text-coral">{state.error}</p>}
 
       <button type="submit" disabled={pending} className="btn-primary w-full">
-        {pending ? "제출하는 중…" : "투표 제출"}
+        {pending ? "제출하는 중…" : "투표 제출 →"}
       </button>
     </form>
   );

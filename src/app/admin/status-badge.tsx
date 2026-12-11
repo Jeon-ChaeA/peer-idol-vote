@@ -1,10 +1,10 @@
 import type { PollStatus } from "@/lib/data";
 
 const LABEL: Record<PollStatus, [string, string]> = {
-  draft: ["준비", "bg-gray-100 text-gray-700"],
-  voting: ["진행 중", "bg-green-100 text-green-800"],
-  closed: ["마감", "bg-amber-100 text-amber-800"],
-  published: ["전송 완료", "bg-brand-soft text-brand"],
+  draft: ["준비", "border border-white/15 text-muted"],
+  voting: ["진행 중", "border border-emerald-400/30 bg-emerald-400/10 text-emerald-300"],
+  closed: ["마감", "border border-amber-400/30 bg-amber-400/10 text-amber-300"],
+  published: ["전송 완료", "border border-coral/40 bg-coral/10 text-coral"],
 };
 
 export function StatusBadge({ status }: { status: PollStatus }) {

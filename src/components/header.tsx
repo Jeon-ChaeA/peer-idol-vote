@@ -1,35 +1,28 @@
 import Link from "next/link";
-import { getCurrentMember } from "@/lib/auth";
-import { countUnread } from "@/lib/data";
-import { NotificationBell } from "./notification-bell";
+import { getCurrentMaster } from "@/lib/auth";
+import { APP_NAME } from "@/lib/brand";
 
+/** 마스터로 로그인했을 때만 보이는 상단바. 직원 링크 페이지에는 나타나지 않는다. */
 export async function Header() {
-  const me = await getCurrentMember();
+  const me = await getCurrentMaster();
   if (!me) return null;
-  const unread = await countUnread(me.id);
 
   return (
-    <header className="border-b border-line bg-white">
-      <nav className="mx-auto flex h-14 max-w-3xl items-center gap-4 px-4 text-sm">
-        <Link href="/" className="font-bold text-brand">
-          동료들의 우상 ✨
+    <header className="sticky top-0 z-10 border-b border-white/5 bg-ink/80 backdrop-blur">
+      <nav className="mx-auto flex h-16 max-w-4xl items-center gap-6 px-5 text-sm">
+        <Link href="/admin" className="flex items-center gap-2 font-extrabold tracking-tight">
+          <span className="text-coral">★</span> {APP_NAME}
         </Link>
-        <Link href="/vote" className="hover:text-brand">
-          투표하기
+        <Link href="/admin" className="text-muted hover:text-white">
+          투표 관리
         </Link>
-        <Link href="/me" className="hover:text-brand">
-          내 결과
+        <Link href="/admin/members" className="text-muted hover:text-white">
+          직원·링크
         </Link>
-        {me.role === "master" && (
-          <Link href="/admin" className="hover:text-brand">
-            관리
-          </Link>
-        )}
-        <div className="ml-auto flex items-center gap-3">
-          <NotificationBell initialCount={unread} />
-          <span className="hidden text-muted sm:inline">{me.name}님</span>
+        <div className="ml-auto flex items-center gap-4">
+          <span className="hidden text-muted sm:inline">{me.name} · 마스터</span>
           <form action="/auth/signout" method="post">
-            <button className="text-muted hover:text-brand">로그아웃</button>
+            <button className="text-muted hover:text-coral">로그아웃</button>
           </form>
         </div>
       </nav>

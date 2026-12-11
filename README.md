@@ -1,24 +1,26 @@
-# 동료들의 우상 ✨ (peer-idol-vote)
+# 올해의 동료 (peer-idol-vote)
 
-동료들이 익명으로 "우리 회사의 우상"을 뽑는 투표 사이트예요.
+동료들이 익명으로 "올해의 동료"를 뽑는 투표 사이트예요. 직원은 로그인 없이 **개인 투표 링크**로 참여하고, 마스터만 메일로 로그인해요.
 누가 누구를 뽑았는지는 마스터를 포함해 아무도 볼 수 없고, 결과가 전송되면 1·2·3등만 자기가 받은 코멘트를 볼 수 있어요.
 
 - 기획 명세: [`docs/SPEC.md`](docs/SPEC.md)
+- 이름·문구 변경: `src/lib/brand.ts` 한 곳만 고치면 돼요
+- 디자인: Seabury Solutions 홈페이지 톤(다크 배경, 코랄 `#EE765E`, 네이비 `#034181`, Pretendard)
 - 스택: Next.js 16 (App Router) · Supabase (Postgres + Auth) · Tailwind CSS 4 · Vercel
 
 ## 주요 기능
 
 | 대상 | 기능 |
 |---|---|
-| 직원 | 메일 링크로 로그인, 본인을 뺀 동료 1명 선택 + 이유 작성(1회, 수정 불가), 알림 벨, 내 결과 |
-| 마스터 | 직원 등록·비활성화·권한 변경, 투표 만들기·시작·마감, 참여율(N/M명), 결과 보기, 결선투표·공동 1등 확정, 결과 전송 |
+| 직원 | 개인 링크(`/v/…`)로 접속, 본인을 뺀 동료 1명 선택 + 이유 작성(1회, 수정 불가), 결과 알림·받은 코멘트 확인 |
+| 마스터 | 메일 로그인, 직원 등록(이름만)·링크 복사·링크 재발급, 투표 만들기·시작·마감, 참여율(N/M명), 결과 보기, 결선투표·공동 1등 확정, 결과 전송 |
 | 동점 | 1등 동점이면 동점자만 후보로 결선투표 (반복 가능). 2·3등 동점은 공동 순위 |
 
 ## 처음 설정하기
 
 ### 1. Supabase
 1. [supabase.com](https://supabase.com)에서 새 프로젝트를 만들어요 (리전: Northeast Asia (Seoul)).
-2. **SQL Editor**에서 `supabase/migrations/0001_init.sql` 전체를 붙여 넣고 실행해요.
+2. **SQL Editor**에서 `supabase/migrations/`의 SQL을 번호 순서대로(0001 → 0002) 실행해요.
 3. `supabase/seed.example.sql`의 이메일을 내 이메일(소문자)로 바꿔 실행해요. 첫 마스터 계정이에요.
 4. **Authentication → URL Configuration**
    - Site URL: 배포 주소 (로컬만 쓸 땐 `http://localhost:3000`)

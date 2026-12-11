@@ -8,11 +8,12 @@ import { StatusBadge } from "./status-badge";
 
 export default function AdminPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">관리</h1>
+    <main className="page-wide">
+      <p className="eyebrow">ADMIN</p>
+      <div className="mt-2 mb-8 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-3xl font-extrabold tracking-tight">투표 관리</h1>
         <Link href="/admin/members" className="btn-secondary">
-          직원 관리
+          직원·투표 링크 →
         </Link>
       </div>
       <Suspense fallback={<div className="card h-64 animate-pulse" />}>
@@ -29,23 +30,26 @@ async function Polls() {
   return (
     <div className="space-y-6">
       <section className="card">
-        <h2 className="mb-3 font-semibold">새 투표 만들기</h2>
-        <FormWithState action={createPoll} className="flex flex-wrap gap-2">
-          <input name="title" required placeholder="예: 2026 동료들의 우상" className="input flex-1" />
+        <h2 className="text-lg font-bold">새 투표 만들기</h2>
+        <FormWithState action={createPoll} className="mt-4 flex flex-wrap gap-3">
+          <input name="title" required placeholder="예: 2026 올해의 동료" className="input min-w-0 flex-1" />
           <button className="btn-primary">만들기</button>
         </FormWithState>
       </section>
 
       <section className="card">
-        <h2 className="mb-3 font-semibold">투표 목록</h2>
+        <h2 className="text-lg font-bold">투표 목록</h2>
         {polls.length === 0 ? (
-          <p className="text-sm text-muted">아직 만든 투표가 없어요.</p>
+          <p className="mt-4 text-sm text-muted">아직 만든 투표가 없어요.</p>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divider mt-2">
             {polls.map((p) => (
               <li key={p.id}>
-                <Link href={`/admin/polls/${p.id}`} className="flex items-center justify-between py-3 hover:text-brand">
-                  <span className="font-medium">{p.title}</span>
+                <Link
+                  href={`/admin/polls/${p.id}`}
+                  className="flex items-center justify-between gap-3 py-4 transition hover:text-coral"
+                >
+                  <span className="font-semibold">{p.title}</span>
                   <StatusBadge status={p.status} />
                 </Link>
               </li>

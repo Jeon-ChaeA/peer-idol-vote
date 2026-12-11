@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { assertMember, AuthError } from "@/lib/auth";
+import { assertToken, AuthError } from "@/lib/auth";
 import { db } from "@/lib/supabase/admin";
 import { encryptComment } from "@/lib/crypto";
 
@@ -12,15 +12,15 @@ const COMMENT_MAX = 500;
 
 const ERRORS: Record<string, string> = {
   ROUND_CLOSED: "이미 마감된 투표예요.",
-  NOT_ALLOWED: "투표할 수 없는 계정이에요.",
+  NOT_ALLOWED: "투표할 수 없는 링크예요.",
   SELF_VOTE: "자기 자신은 선택할 수 없어요.",
   INVALID_NOMINEE: "선택할 수 없는 동료예요.",
   ALREADY_VOTED: "이미 투표했어요. 투표는 한 번만 할 수 있어요.",
 };
 
-export async function submitVote(_prev: VoteState, formData: FormData): Promise<VoteState> {
+export async function submitVote(token: string, _prev: VoteState, formData: FormData): Promise<VoteState> {
   try {
-    const me = await assertMember();
+    const me = await assertToken(token);
     const roundId = String(formData.get("roundId") ?? "");
     const nomineeId = String(formData.get("nomineeId") ?? "");
     const comment = String(formData.get("comment") ?? "").trim();
@@ -50,4 +50,13 @@ export async function submitVote(_prev: VoteState, formData: FormData): Promise<
     if (e instanceof AuthError) return { error: e.message };
     throw e;
   }
+}
+
+export async function markAllRead(token: string): Promise<void> {
+  const me = await assertToken(token);
+  await db()
+    .from("notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("member_id", me.id)
+    .is("read_at", null);
 }

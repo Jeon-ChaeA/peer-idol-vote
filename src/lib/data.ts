@@ -35,6 +35,12 @@ export async function listMembers(onlyActive = false): Promise<Member[]> {
   return must(await q) as Member[];
 }
 
+/** 마스터 전용: 직원별 개인 투표 링크 토큰 */
+export async function listMemberTokens(): Promise<Record<string, string>> {
+  const rows = must(await db().from("members").select("id, vote_token")) as { id: string; vote_token: string }[];
+  return Object.fromEntries(rows.map((r) => [r.id, r.vote_token]));
+}
+
 export async function countActiveMembers(): Promise<number> {
   const res = await db().from("members").select("id", { count: "exact", head: true }).eq("active", true);
   if (res.error) throw new Error(res.error.message);
@@ -153,14 +159,4 @@ export async function listNotifications(memberId: string): Promise<Notification[
       .order("created_at", { ascending: false })
       .limit(50),
   ) as Notification[];
-}
-
-export async function countUnread(memberId: string): Promise<number> {
-  const res = await db()
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .eq("member_id", memberId)
-    .is("read_at", null);
-  if (res.error) throw new Error(res.error.message);
-  return res.count ?? 0;
 }

@@ -26,7 +26,7 @@ export function FormWithState({
       <fieldset disabled={pending} className="contents">
         {children}
       </fieldset>
-      {state.error && <p className="w-full text-sm text-red-600">{state.error}</p>}
+      {state.error && <p className="w-full text-sm text-coral">{state.error}</p>}
     </form>
   );
 }

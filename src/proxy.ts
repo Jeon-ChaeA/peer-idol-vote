@@ -2,9 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // 1) Supabase 세션 쿠키 갱신  2) 로그인하지 않은 사람은 /login으로
-// 역할(마스터) 확인은 각 페이지·Server Action에서 다시 한다.
+// 직원 개인 링크(/v/...)는 로그인 없이 열린다. 마스터 여부는 각 페이지·Server Action에서 다시 확인.
 
-const PUBLIC_PATHS = ["/login", "/auth/"];
+const PUBLIC_PATHS = ["/login", "/auth/", "/v/"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -29,9 +29,6 @@ export async function proxy(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p));
 
   if (!data.user && !isPublic) {
-    if (path.startsWith("/api/")) {
-      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-    }
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";

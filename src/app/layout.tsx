@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Header } from "@/components/header";
+import { APP_NAME, APP_TAGLINE, COMPANY } from "@/lib/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "동료들의 우상",
-  description: "동료들이 익명으로 뽑는 우리 회사의 우상",
+  title: APP_NAME,
+  description: APP_TAGLINE,
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -18,10 +20,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="flex min-h-full flex-col">
-        <Suspense fallback={<div className="h-14 border-b border-line bg-white" />}>
+        <Suspense fallback={<div className="h-16" />}>
           <Header />
         </Suspense>
-        {children}
+        <div className="flex-1">{children}</div>
+        <footer className="py-8 text-center text-xs text-white/30">
+          {APP_NAME} · {COMPANY}
+        </footer>
       </body>
     </html>
   );

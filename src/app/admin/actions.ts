@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { assertMaster, AuthError } from "@/lib/auth";
+import { randomBytes } from "node:crypto";
 import { db } from "@/lib/supabase/admin";
 import { countActiveMembers, getOpenRound, getPoll, getStandings, listRounds } from "@/lib/data";
 
@@ -28,12 +29,15 @@ async function run(fn: () => Promise<string | void>): Promise<ActionResult> {
 export async function addMember(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   return run(async () => {
     const name = String(formData.get("name") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    const emailRaw = String(formData.get("email") ?? "").trim().toLowerCase();
     const role = formData.get("role") === "master" ? "master" : "member";
     if (!name) return "이름을 입력해 주세요.";
-    if (!EMAIL_RE.test(email)) return "이메일 형식을 확인해 주세요.";
+    if (role === "master" && !emailRaw) return "마스터는 로그인용 이메일이 필요해요.";
+    if (emailRaw && !EMAIL_RE.test(emailRaw)) return "이메일 형식을 확인해 주세요.";
 
-    const { error } = await db().from("members").insert({ name, email, role });
+    const { error } = await db()
+      .from("members")
+      .insert({ name, email: emailRaw || null, role });
     if (error?.code === "23505") return "이미 등록된 이메일이에요.";
     if (error) throw error;
   });
@@ -56,7 +60,22 @@ export async function setMemberActive(memberId: string, active: boolean): Promis
 export async function setMemberRole(memberId: string, role: "master" | "member"): Promise<ActionResult> {
   return run(async () => {
     if (role === "member" && (await wouldRemoveLastMaster(memberId))) return "마지막 마스터의 권한은 바꿀 수 없어요.";
+    if (role === "master") {
+      const { data } = await db().from("members").select("email").eq("id", memberId).maybeSingle();
+      if (!(data as { email: string | null } | null)?.email) return "이메일이 등록된 직원만 마스터로 바꿀 수 있어요.";
+    }
     const { error } = await db().from("members").update({ role }).eq("id", memberId);
+    if (error) throw error;
+  });
+}
+
+/** 링크가 유출됐을 때: 새 링크를 만들고 기존 링크는 바로 무효화 */
+export async function regenerateLink(memberId: string): Promise<ActionResult> {
+  return run(async () => {
+    const { error } = await db()
+      .from("members")
+      .update({ vote_token: randomBytes(32).toString("hex") })
+      .eq("id", memberId);
     if (error) throw error;
   });
 }

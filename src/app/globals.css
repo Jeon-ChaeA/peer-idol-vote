@@ -1,42 +1,102 @@
 @import "tailwindcss";
 
+/* Seabury Solutions 홈페이지 디자인 토큰 (seaburysolutions.co.kr 기준) */
 @theme {
-  --color-brand: #6d4aff;
-  --color-brand-dark: #5433e0;
-  --color-brand-soft: #f1edff;
-  --color-muted: #6b7280;
-  --color-line: #e7e5ef;
-  --color-canvas: #faf9fd;
+  --color-coral: #ee765e;
+  --color-coral-dark: #e0614a;
+  --color-navy: #034181;
+  --color-sky: rgb(100 160 255);
+  --color-ink: #0a0a0f;
+  --color-deep: #040d1e;
+  --color-soft: #c9d0dc;
+  --color-muted: #9ca3af;
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
-    "Malgun Gothic", "Segoe UI", sans-serif;
+    "Malgun Gothic", sans-serif;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--color-canvas);
-  color: #1f1d2b;
+  background-color: var(--color-ink);
+  color: #fff;
+  /* 홈페이지 히어로의 은은한 네이비 그리드 + 코랄 빛 */
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgb(3 65 129 / 0.35), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 90% 10%, rgb(238 118 94 / 0.08), transparent 70%),
+    linear-gradient(rgb(100 160 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(100 160 255 / 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgb(238 118 94 / 0.35);
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-1 rounded-[10px] px-6 py-3 text-[15px] font-bold transition disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @layer components {
+  .page {
+    @apply mx-auto w-full max-w-2xl px-5 py-12 sm:py-16;
+  }
+  .page-wide {
+    @apply mx-auto w-full max-w-4xl px-5 py-12;
+  }
   .card {
-    @apply rounded-2xl border border-line bg-white p-6 shadow-sm;
+    @apply rounded-2xl border border-sky/15 bg-white/[0.04] p-6 backdrop-blur-sm sm:p-8;
+  }
+  .card-glow {
+    @apply border-coral/25;
+    background-image: linear-gradient(135deg, rgb(238 118 94 / 0.08), transparent 60%);
+  }
+  .eyebrow {
+    @apply text-xs font-bold tracking-[0.18em] text-coral uppercase;
+  }
+  .pill {
+    @apply inline-flex items-center gap-2 rounded-full border border-navy/50 bg-navy/15 px-3 py-1 text-xs font-semibold text-sky/90;
+  }
+  .pill::before {
+    content: "";
+    @apply h-1.5 w-1.5 rounded-full bg-sky;
+  }
+  .label {
+    @apply text-sm font-semibold text-soft;
   }
   .input {
-    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
+    @apply w-full rounded-[10px] border border-white/10 bg-white/[0.04] px-4 py-3 text-[15px] text-white outline-none placeholder:text-white/30 focus:border-coral/70 focus:ring-2 focus:ring-coral/20;
+  }
+  .input option {
+    @apply bg-ink text-white;
   }
   .btn-primary {
-    @apply btn bg-brand text-white hover:bg-brand-dark;
+    @apply btn bg-coral text-ink shadow-[0_0_22px_rgb(238_118_94/0.3),0_4px_12px_rgb(0_0_0/0.3)] hover:bg-coral-dark;
   }
   .btn-secondary {
-    @apply btn border border-line bg-white hover:bg-brand-soft;
+    @apply btn border border-white/20 bg-ink/50 text-white hover:border-white/40 hover:bg-white/5;
   }
   .btn-danger {
-    @apply btn bg-red-600 text-white hover:bg-red-700;
+    @apply btn border border-red-400/40 bg-red-500/10 text-red-300 hover:bg-red-500/20;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
   }
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .quote {
+    @apply rounded-xl border-l-2 border-coral bg-white/[0.04] px-5 py-4 text-[15px] leading-relaxed whitespace-pre-wrap text-soft;
+  }
+  .notice-done {
+    @apply rounded-xl border border-sky/20 bg-navy/15 px-5 py-6 text-center;
+  }
+  .notice-award {
+    @apply flex items-center gap-4 rounded-2xl border border-coral/40 bg-coral/10 px-5 py-4;
+  }
+  .divider {
+    @apply divide-y divide-white/5;
   }
 }

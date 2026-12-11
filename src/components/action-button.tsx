@@ -9,11 +9,13 @@ export function ActionButton({
   children,
   confirmText,
   variant = "secondary",
+  small = false,
 }: {
   action: () => Promise<Result>;
   children: React.ReactNode;
   confirmText?: string;
   variant?: "primary" | "secondary" | "danger";
+  small?: boolean;
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +25,7 @@ export function ActionButton({
       <button
         type="button"
         disabled={pending}
-        className={`btn-${variant}`}
+        className={`btn-${variant} ${small ? "btn-sm" : ""}`}
         onClick={() => {
           if (confirmText && !confirm(confirmText)) return;
           setError(null);
@@ -35,7 +37,7 @@ export function ActionButton({
       >
         {pending ? "처리 중…" : children}
       </button>
-      {error && <span className="text-xs text-red-600">{error}</span>}
+      {error && <span className="text-xs text-coral">{error}</span>}
     </span>
   );
 }
