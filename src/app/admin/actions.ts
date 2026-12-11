@@ -1,0 +1,173 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { assertMaster, AuthError } from "@/lib/auth";
+import { db } from "@/lib/supabase/admin";
+import { countActiveMembers, getOpenRound, getPoll, getStandings, listRounds } from "@/lib/data";
+
+export type ActionResult = { ok?: boolean; error?: string };
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** 마스터 확인 + 에러를 화면용 메시지로 바꾸는 공통 래퍼 */
+async function run(fn: () => Promise<string | void>): Promise<ActionResult> {
+  try {
+    await assertMaster();
+    const err = await fn();
+    if (err) return { error: err };
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof AuthError) return { error: e.message };
+    console.error(e);
+    return { error: "처리하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+}
+
+// ─────────────────────────────── 직원 관리
+export async function addMember(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    const role = formData.get("role") === "master" ? "master" : "member";
+    if (!name) return "이름을 입력해 주세요.";
+    if (!EMAIL_RE.test(email)) return "이메일 형식을 확인해 주세요.";
+
+    const { error } = await db().from("members").insert({ name, email, role });
+    if (error?.code === "23505") return "이미 등록된 이메일이에요.";
+    if (error) throw error;
+  });
+}
+
+async function wouldRemoveLastMaster(memberId: string): Promise<boolean> {
+  const { data } = await db().from("members").select("id").eq("role", "master").eq("active", true);
+  const masters = (data ?? []) as { id: string }[];
+  return masters.length <= 1 && masters.some((m) => m.id === memberId);
+}
+
+export async function setMemberActive(memberId: string, active: boolean): Promise<ActionResult> {
+  return run(async () => {
+    if (!active && (await wouldRemoveLastMaster(memberId))) return "마지막 마스터는 비활성화할 수 없어요.";
+    const { error } = await db().from("members").update({ active }).eq("id", memberId);
+    if (error) throw error;
+  });
+}
+
+export async function setMemberRole(memberId: string, role: "master" | "member"): Promise<ActionResult> {
+  return run(async () => {
+    if (role === "member" && (await wouldRemoveLastMaster(memberId))) return "마지막 마스터의 권한은 바꿀 수 없어요.";
+    const { error } = await db().from("members").update({ role }).eq("id", memberId);
+    if (error) throw error;
+  });
+}
+
+// ─────────────────────────────── 투표 진행
+export async function createPoll(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const title = String(formData.get("title") ?? "").trim();
+    if (!title) return "투표 제목을 입력해 주세요.";
+    const { error } = await db().from("polls").insert({ title });
+    if (error) throw error;
+  });
+}
+
+export async function deleteDraftPoll(pollId: string): Promise<ActionResult> {
+  return run(async () => {
+    const { error } = await db().from("polls").delete().eq("id", pollId).eq("status", "draft");
+    if (error) throw error;
+  });
+}
+
+export async function openPoll(pollId: string): Promise<ActionResult> {
+  return run(async () => {
+    const poll = await getPoll(pollId);
+    if (poll?.status !== "draft") return "준비 상태의 투표만 시작할 수 있어요.";
+    const eligible = await countActiveMembers();
+    if (eligible < 2) return "직원이 2명 이상 등록되어야 투표를 시작할 수 있어요.";
+
+    const { error } = await db()
+      .from("rounds")
+      .insert({ poll_id: pollId, round_no: 1, kind: "main", eligible_count: eligible });
+    if (error) throw error;
+    const up = await db().from("polls").update({ status: "voting" }).eq("id", pollId).eq("status", "draft");
+    if (up.error) throw up.error;
+  });
+}
+
+export async function closeCurrentRound(pollId: string): Promise<ActionResult> {
+  return run(async () => {
+    const round = await getOpenRound(pollId);
+    if (!round) return "진행 중인 라운드가 없어요.";
+    const { error } = await db().rpc("close_round", { p_round_id: round.id });
+    if (error) throw error;
+  });
+}
+
+export async function startRunoff(pollId: string): Promise<ActionResult> {
+  return run(async () => {
+    const poll = await getPoll(pollId);
+    if (poll?.status !== "closed") return "마감된 투표에서만 결선을 시작할 수 있어요.";
+    const standings = await getStandings(poll);
+    if (standings.status !== "needs_runoff") return "결선이 필요한 상태가 아니에요.";
+
+    const rounds = await listRounds(pollId);
+    const { error } = await db().from("rounds").insert({
+      poll_id: pollId,
+      round_no: Math.max(...rounds.map((r) => r.round_no)) + 1,
+      kind: "runoff",
+      candidate_ids: standings.tied,
+      eligible_count: await countActiveMembers(),
+    });
+    if (error) throw error;
+    const up = await db().from("polls").update({ status: "voting" }).eq("id", pollId).eq("status", "closed");
+    if (up.error) throw up.error;
+  });
+}
+
+export async function acceptTie(pollId: string): Promise<ActionResult> {
+  return run(async () => {
+    const { error } = await db()
+      .from("polls")
+      .update({ tie_accepted: true })
+      .eq("id", pollId)
+      .eq("status", "closed");
+    if (error) throw error;
+  });
+}
+
+export async function publishResults(pollId: string): Promise<ActionResult> {
+  return run(async () => {
+    const poll = await getPoll(pollId);
+    if (poll?.status !== "closed") return "마감된 투표만 결과를 전송할 수 있어요.";
+    const standings = await getStandings(poll);
+    if (standings.status === "needs_runoff") return "1등이 동점이에요. 결선투표를 하거나 동점을 확정해 주세요.";
+    if (standings.status === "no_votes") return "투표가 한 표도 없어요.";
+
+    // 상태를 먼저 선점해 두 번 전송되는 걸 막는다
+    const claim = await db()
+      .from("polls")
+      .update({ status: "published", published_at: new Date().toISOString() })
+      .eq("id", pollId)
+      .eq("status", "closed")
+      .select("id");
+    if (claim.error) throw claim.error;
+    if (!claim.data?.length) return "이미 전송된 투표예요.";
+
+    try {
+      const placements = standings.placements;
+      const r1 = await db()
+        .from("results")
+        .insert(placements.map((p) => ({ poll_id: pollId, member_id: p.memberId, rank: p.rank })));
+      if (r1.error) throw r1.error;
+      const r2 = await db()
+        .from("notifications")
+        .insert(placements.map((p) => ({ member_id: p.memberId, kind: "award", poll_id: pollId })));
+      if (r2.error) throw r2.error;
+    } catch (e) {
+      await db().from("results").delete().eq("poll_id", pollId);
+      await db().from("notifications").delete().eq("poll_id", pollId);
+      await db().from("polls").update({ status: "closed", published_at: null }).eq("id", pollId);
+      throw e;
+    }
+  });
+}

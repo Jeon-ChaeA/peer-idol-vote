@@ -1,0 +1,214 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import {
+  countParticipations,
+  getCommentsFor,
+  getOpenRound,
+  getPoll,
+  getStandings,
+  listMembers,
+  listRounds,
+} from "@/lib/data";
+import { ActionButton } from "@/components/action-button";
+import {
+  acceptTie,
+  closeCurrentRound,
+  deleteDraftPoll,
+  openPoll,
+  publishResults,
+  startRunoff,
+} from "../../actions";
+import { MasterGate } from "../../master-gate";
+import { StatusBadge } from "../../status-badge";
+
+const MEDAL: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
+
+export default function PollPage({ params, searchParams }: PageProps<"/admin/polls/[id]">) {
+  return (
+    <main className="mx-auto w-full max-w-3xl px-4 py-10">
+      <Link href="/admin" className="text-sm text-muted hover:text-brand">
+        ← 관리
+      </Link>
+      <Suspense fallback={<div className="card mt-4 h-64 animate-pulse" />}>
+        <MasterGate>
+          <PollDetail params={params} searchParams={searchParams} />
+        </MasterGate>
+      </Suspense>
+    </main>
+  );
+}
+
+async function PollDetail({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/admin/polls/[id]">["params"];
+  searchParams: PageProps<"/admin/polls/[id]">["searchParams"];
+}) {
+  const { id } = await params;
+  const showResults = (await searchParams).results === "1";
+  const poll = await getPoll(id);
+  if (!poll) return <p className="card mt-4 text-center text-muted">투표를 찾을 수 없어요.</p>;
+
+  const [rounds, openRound, members] = await Promise.all([listRounds(id), getOpenRound(id), listMembers()]);
+  const nameOf = (mid: string) => members.find((m) => m.id === mid)?.name ?? "(알 수 없음)";
+  const participated = openRound ? await countParticipations(openRound.id) : 0;
+  const standings = poll.status === "closed" || poll.status === "published" ? await getStandings(poll) : null;
+
+  return (
+    <div className="mt-2 space-y-6">
+      <div className="flex items-center gap-3">
+        <h1 className="text-2xl font-bold">{poll.title}</h1>
+        <StatusBadge status={poll.status} />
+      </div>
+
+      {/* 진행 상태 + 다음 행동 */}
+      <section className="card space-y-4">
+        {poll.status === "draft" && (
+          <>
+            <p className="text-sm text-muted">시작하면 활성 직원 모두가 투표할 수 있어요.</p>
+            <div className="flex gap-2">
+              <ActionButton action={openPoll.bind(null, id)} variant="primary" confirmText="투표를 시작할까요?">
+                투표 시작
+              </ActionButton>
+              <ActionButton action={deleteDraftPoll.bind(null, id)} variant="danger" confirmText="이 투표를 삭제할까요?">
+                삭제
+              </ActionButton>
+            </div>
+          </>
+        )}
+
+        {poll.status === "voting" && openRound && (
+          <>
+            <div>
+              <p className="text-sm text-muted">
+                {openRound.kind === "runoff"
+                  ? `결선투표 진행 중 · 후보: ${openRound.candidate_ids?.map(nameOf).join(", ")}`
+                  : "1라운드 진행 중"}
+              </p>
+              <p className="mt-1 text-3xl font-bold">
+                {participated}
+                <span className="text-lg text-muted"> / {openRound.eligible_count}명 참여</span>
+              </p>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-soft">
+                <div
+                  className="h-full bg-brand"
+                  style={{ width: `${Math.min(100, (participated / Math.max(1, openRound.eligible_count)) * 100)}%` }}
+                />
+              </div>
+              <p className="mt-2 text-xs text-muted">누가 참여했는지는 표시하지 않아요.</p>
+            </div>
+            <ActionButton
+              action={closeCurrentRound.bind(null, id)}
+              variant="primary"
+              confirmText="투표를 마감할까요? 마감 후에는 더 이상 투표할 수 없어요."
+            >
+              투표 마감
+            </ActionButton>
+          </>
+        )}
+
+        {poll.status === "closed" && standings?.status === "needs_runoff" && (
+          <>
+            <p className="font-semibold">
+              1등이 동점이에요: {standings.tied.map(nameOf).join(", ")}
+            </p>
+            <p className="text-sm text-muted">
+              결선투표를 열면 동점자만 후보로 올라가고 전 직원이 다시 투표해요. 동점자 본인은 자기를 뽑을 수 없어요.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <ActionButton
+                action={startRunoff.bind(null, id)}
+                variant="primary"
+                confirmText="결선투표를 시작할까요?"
+              >
+                결선투표 시작
+              </ActionButton>
+              <ActionButton
+                action={acceptTie.bind(null, id)}
+                confirmText="결선 없이 공동 1등으로 확정할까요?"
+              >
+                공동 1등으로 확정
+              </ActionButton>
+            </div>
+          </>
+        )}
+
+        {poll.status === "closed" && standings?.status === "no_votes" && (
+          <p className="text-sm text-muted">투표가 한 표도 없어요.</p>
+        )}
+
+        {poll.status === "closed" && standings?.status === "final" && (
+          <>
+            <p className="text-sm text-muted">
+              순위가 확정되었어요. 결과를 확인한 뒤 전송하면 1·2·3등에게만 알림과 코멘트가 공개돼요.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {!showResults && (
+                <Link href={`/admin/polls/${id}?results=1`} className="btn-secondary">
+                  결과 보기
+                </Link>
+              )}
+              <ActionButton
+                action={publishResults.bind(null, id)}
+                variant="primary"
+                confirmText="결과를 전송할까요? 1·2·3등에게 알림이 가고, 되돌릴 수 없어요."
+              >
+                결과 전송
+              </ActionButton>
+            </div>
+          </>
+        )}
+
+        {poll.status === "published" && (
+          <div className="flex items-center gap-3">
+            <p className="text-sm text-muted">
+              결과를 전송했어요
+              {poll.published_at &&
+                ` (${new Date(poll.published_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })})`}
+              .
+            </p>
+            {!showResults && (
+              <Link href={`/admin/polls/${id}?results=1`} className="btn-secondary">
+                결과 보기
+              </Link>
+            )}
+          </div>
+        )}
+
+        {rounds.length > 1 && (
+          <p className="text-xs text-muted">
+            진행한 라운드: {rounds.map((r) => (r.kind === "main" ? "1라운드" : `결선 ${r.round_no - 1}`)).join(" → ")}
+          </p>
+        )}
+      </section>
+
+      {/* 결과 보기 */}
+      {showResults && standings?.status === "final" && (
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold">결과</h2>
+          {await Promise.all(
+            standings.placements.map(async (p) => {
+              const comments = await getCommentsFor(id, p.memberId);
+              return (
+                <div key={p.memberId} className="card">
+                  <p className="text-xl font-bold">
+                    {MEDAL[p.rank]} {p.rank}등 · {nameOf(p.memberId)}
+                  </p>
+                  <ul className="mt-4 space-y-2">
+                    {comments.map((c, i) => (
+                      <li key={i} className="whitespace-pre-wrap rounded-xl bg-brand-soft px-4 py-3 text-sm leading-relaxed">
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            }),
+          )}
+          <p className="text-xs text-muted">코멘트는 작성자 정보 없이 무작위 순서로 보여요.</p>
+        </section>
+      )}
+    </div>
+  );
+}
