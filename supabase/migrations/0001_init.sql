@@ -92,6 +92,11 @@ alter table public.notifications  enable row level security;
 
 revoke all on all tables in schema public from anon, authenticated;
 
+-- 서버(secret key = service_role)만 접근 가능
+-- ("Grant API access to new tables automatically"를 끈 프로젝트에서도 동작하도록 명시)
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+
 -- ─────────────────────────────────────────── 투표 제출 (원자적 처리)
 create or replace function public.submit_vote(
   p_round_id            uuid,
