@@ -5,6 +5,8 @@ import { getCommentsFor, hasParticipated, listMembers, listMyAwards, listNotific
 import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 import { VoteForm } from "./vote-form";
 import { MarkRead } from "./mark-read";
+import { RankIcon } from "@/components/rank-icon";
+import { BellRinging, CalendarBlank, CheckCircle, LinkBreak } from "@phosphor-icons/react/ssr";
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -12,7 +14,6 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-const MEDAL: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
 export default function PersonalPage({ params }: PageProps<"/v/[token]">) {
   return (
@@ -31,6 +32,7 @@ async function Personal({ params }: { params: PageProps<"/v/[token]">["params"] 
   if (!me) {
     return (
       <div className="card text-center">
+        <LinkBreak size={40} className="mx-auto mb-3 text-muted" />
         <p className="text-lg font-bold">링크를 확인할 수 없어요</p>
         <p className="mt-2 text-sm text-muted">
           링크가 잘못되었거나 새로 발급되었어요. 마스터에게 내 투표 링크를 다시 요청해 주세요.
@@ -64,7 +66,7 @@ async function Personal({ params }: { params: PageProps<"/v/[token]">["params"] 
 
       {unread.length > 0 && (
         <div className="notice-award">
-          <span className="text-2xl">🔔</span>
+          <BellRinging size={28} weight="fill" className="shrink-0 text-coral" />
           <div>
             <p className="font-bold text-white">결과가 도착했어요!</p>
             <p className="text-sm text-soft">동료들이 {me.name}님께 보낸 이야기를 아래에서 확인해 보세요.</p>
@@ -76,7 +78,7 @@ async function Personal({ params }: { params: PageProps<"/v/[token]">["params"] 
         <section key={a.poll_id} className="card card-glow">
           <p className="eyebrow">{a.polls.title}</p>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight">
-            {MEDAL[a.rank]} {a.rank}등으로 선정되었어요
+            <RankIcon rank={a.rank} /> {a.rank}등으로 선정되었어요
           </h2>
           <p className="mt-1 text-sm text-muted">작성자 정보 없이, 무작위 순서로 보여 드려요.</p>
           <ul className="mt-6 space-y-3">
@@ -91,6 +93,7 @@ async function Personal({ params }: { params: PageProps<"/v/[token]">["params"] 
 
       {voting.length === 0 && awardsWithComments.length === 0 && (
         <div className="card text-center">
+          <CalendarBlank size={40} className="mx-auto mb-3 text-muted" />
           <p className="font-bold">지금 진행 중인 투표가 없어요</p>
           <p className="mt-2 text-sm text-muted">투표가 열리면 이 링크로 다시 들어와 주세요.</p>
         </div>
@@ -114,6 +117,7 @@ async function Personal({ params }: { params: PageProps<"/v/[token]">["params"] 
               <div className="mt-6">
                 {done ? (
                   <div className="notice-done">
+                    <CheckCircle size={36} weight="fill" className="mx-auto mb-2 text-sky" />
                     <p className="font-bold text-white">이미 참여했어요</p>
                     <p className="mt-1 text-sm text-soft">결과 발표를 기다려 주세요.</p>
                   </div>

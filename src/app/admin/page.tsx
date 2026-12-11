@@ -5,6 +5,7 @@ import { FormWithState } from "@/components/form-with-state";
 import { createPoll } from "./actions";
 import { MasterGate } from "./master-gate";
 import { StatusBadge } from "./status-badge";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 
 export default function AdminPage() {
   return (
@@ -13,7 +14,7 @@ export default function AdminPage() {
       <div className="mt-2 mb-8 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-extrabold tracking-tight">투표 관리</h1>
         <Link href="/admin/members" className="btn-secondary">
-          직원·투표 링크 →
+          직원·투표 링크 <ArrowRight size={16} weight="bold" />
         </Link>
       </div>
       <Suspense fallback={<div className="card h-64 animate-pulse" />}>

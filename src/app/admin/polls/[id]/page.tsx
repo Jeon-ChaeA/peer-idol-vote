@@ -22,14 +22,15 @@ import {
 } from "../../actions";
 import { MasterGate } from "../../master-gate";
 import { StatusBadge } from "../../status-badge";
+import { RankIcon } from "@/components/rank-icon";
+import { ArrowLeft } from "@phosphor-icons/react/ssr";
 
-const MEDAL: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
 export default function PollPage({ params, searchParams }: PageProps<"/admin/polls/[id]">) {
   return (
     <main className="page-wide">
-      <Link href="/admin" className="text-sm text-muted hover:text-white">
-        ← 투표 관리
+      <Link href="/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-white">
+        <ArrowLeft size={14} weight="bold" /> 투표 관리
       </Link>
       <Suspense fallback={<div className="card mt-4 h-64 animate-pulse" />}>
         <MasterGate>
@@ -193,7 +194,7 @@ async function PollDetail({
 
         {rounds.length > 1 && (
           <p className="text-xs text-muted">
-            진행한 라운드: {rounds.map((r) => (r.kind === "main" ? "1라운드" : `결선 ${r.round_no - 1}`)).join(" → ")}
+            진행한 라운드: {rounds.map((r) => (r.kind === "main" ? "1라운드" : `결선 ${r.round_no - 1}`)).join(" · ")}
           </p>
         )}
       </section>
@@ -209,7 +210,7 @@ async function PollDetail({
               return (
                 <div key={p.memberId} className={`card ${p.rank === 1 ? "card-glow" : ""}`}>
                   <p className="text-2xl font-extrabold tracking-tight">
-                    {MEDAL[p.rank]} {p.rank}등 · {nameOf(p.memberId)}
+                    <RankIcon rank={p.rank} /> {p.rank}등 · {nameOf(p.memberId)}
                   </p>
                   <ul className="mt-5 space-y-3">
                     {comments.map((c, i) => (

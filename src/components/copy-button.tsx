@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check, LinkSimple } from "@phosphor-icons/react";
 
 /** path는 "/v/..."처럼 넘기면 현재 사이트 주소를 붙여 복사한다. text는 그대로 복사. */
 export function CopyButton({
@@ -32,7 +33,8 @@ export function CopyButton({
 
   return (
     <button type="button" onClick={copy} className={`${primary ? "btn-primary" : "btn-secondary"} btn-sm`}>
-      {done ? "복사됨 ✓" : label}
+      {done ? <Check size={14} weight="bold" /> : <LinkSimple size={14} weight="bold" />}
+      {done ? "복사됨" : label}
     </button>
   );
 }

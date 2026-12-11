@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { requestLoginLink, type LoginState } from "./actions";
+import { ArrowRight, EnvelopeSimple } from "@phosphor-icons/react";
 
 export function LoginForm({ linkError }: { linkError: boolean }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(requestLoginLink, {});
@@ -9,7 +10,8 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
   if (state.sent) {
     return (
       <div className="card text-center">
-        <p className="text-lg font-bold">메일함을 확인해 주세요 📬</p>
+        <EnvelopeSimple size={40} className="mx-auto mb-3 text-coral" />
+        <p className="text-lg font-bold">메일함을 확인해 주세요</p>
         <p className="mt-2 text-sm text-muted">
           마스터로 등록된 이메일이라면 로그인 링크를 보냈어요.
           <br />
@@ -39,7 +41,7 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
       </label>
       {state.error && <p className="text-sm text-coral">{state.error}</p>}
       <button type="submit" disabled={pending} className="btn-primary w-full">
-        {pending ? "보내는 중…" : "로그인 링크 받기 →"}
+        {pending ? "보내는 중…" : <>로그인 링크 받기 <ArrowRight size={16} weight="bold" /></>}
       </button>
     </form>
   );
