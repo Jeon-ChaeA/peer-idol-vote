@@ -21,13 +21,19 @@ export async function requestLoginLink(_prev: LoginState, formData: FormData): P
   if (!EMAIL_RE.test(email)) return { error: "이메일 형식을 확인해 주세요." };
 
   // 등록된 마스터에게만 메일을 보낸다. 등록 여부는 응답으로 알려 주지 않는다(계정 추측 방지).
-  const { data: member } = await db()
+  const { data: member, error: lookupError } = await db()
     .from("members")
     .select("id")
     .eq("email", email)
     .eq("role", "master")
     .eq("active", true)
     .maybeSingle();
+
+  // DB가 잠들어 있다 깨어나는 중이면(무료 플랜 일시정지 등) 조회가 실패한다. 이때 "보냈어요"라고 하면 안 된다.
+  if (lookupError) {
+    console.error("member lookup failed:", lookupError.code);
+    return { error: "서버가 잠시 준비 중이에요. 30초 뒤에 다시 시도해 주세요." };
+  }
 
   if (member) {
     const supabase = await createAuthClient();
