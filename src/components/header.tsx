@@ -1,14 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getCurrentMaster, getSessionMember } from "@/lib/auth";
-import { APP_NAME, COMPANY } from "@/lib/brand";
+import { APP_NAME, APP_TAGLINE, COMPANY } from "@/lib/brand";
 
 function Brand({ href }: { href?: string }) {
   const inner = (
     <>
       <Image src="/logo-seabury.webp" alt={COMPANY} width={88} height={24} priority className="h-6 w-auto" />
       <span className="h-4 w-px bg-white/20" />
-      <span className="font-bold tracking-tight">{APP_NAME}</span>
+      <span className="font-bold tracking-tight">
+        {APP_NAME}
+        <span className="ml-1.5 hidden font-medium text-coral sm:inline">· {APP_TAGLINE}</span>
+      </span>
     </>
   );
   return href ? (
