@@ -15,13 +15,13 @@ import { ActionButton } from "@/components/action-button";
 import {
   acceptTie,
   closeCurrentRound,
-  deleteDraftPoll,
   openPoll,
   publishResults,
   startRunoff,
 } from "../../actions";
 import { MasterGate } from "../../master-gate";
 import { StatusBadge } from "../../status-badge";
+import { DeletePoll } from "./delete-poll";
 import { RankIcon } from "@/components/rank-icon";
 import { ArrowLeft } from "@phosphor-icons/react/ssr";
 
@@ -79,9 +79,6 @@ async function PollDetail({
             <div className="grid gap-2.5 ph:grid-cols-2 sm:max-w-lg sm:gap-3">
               <ActionButton fill action={openPoll.bind(null, id)} variant="primary" confirmText="투표를 시작할까요?">
                 투표 시작
-              </ActionButton>
-              <ActionButton fill action={deleteDraftPoll.bind(null, id)} variant="danger" confirmText="이 투표를 삭제할까요?">
-                삭제
               </ActionButton>
             </div>
           </>
@@ -230,6 +227,12 @@ async function PollDetail({
           <p className="text-xs text-muted">1~3등이 받은 롤링페이퍼예요. 작성자 정보 없이 무작위 순서로 보여요.</p>
         </section>
       )}
+
+      {/* 위험 영역: 투표 삭제 */}
+      <section className="border-t border-white/5 pt-5 sm:pt-6">
+        <p className="mb-3 text-xs font-bold tracking-[0.16em] text-muted">DANGER ZONE</p>
+        <DeletePoll pollId={id} title={poll.title} hasData={poll.status !== "draft"} />
+      </section>
     </div>
   );
 }

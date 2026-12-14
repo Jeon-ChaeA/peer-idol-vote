@@ -191,10 +191,21 @@ export async function createPoll(_prev: ActionResult, formData: FormData): Promi
   });
 }
 
-export async function deleteDraftPoll(pollId: string): Promise<ActionResult> {
+/**
+ * 투표 삭제. 라운드·참여 기록·픽·롤링페이퍼·결과·알림이 모두 함께 지워지고 되돌릴 수 없다.
+ * 준비 상태가 아니면(데이터가 있으면) 투표 제목을 똑같이 입력해야 지운다.
+ */
+export async function deletePoll(pollId: string, _prev: ActionResult, formData: FormData): Promise<ActionResult> {
   return run(async () => {
-    const { error } = await db().from("polls").delete().eq("id", pollId).eq("status", "draft");
+    const poll = await getPoll(pollId);
+    if (!poll) return "이미 삭제된 투표예요.";
+    if (poll.status !== "draft") {
+      const typed = String(formData.get("confirmTitle") ?? "").trim();
+      if (typed !== poll.title.trim()) return "투표 제목을 똑같이 입력해야 삭제할 수 있어요.";
+    }
+    const { error } = await db().from("polls").delete().eq("id", pollId);
     if (error) throw error;
+    return { message: "deleted" };
   });
 }
 
