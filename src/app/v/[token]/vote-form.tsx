@@ -254,8 +254,9 @@ export function VoteForm({
           <p className="flex gap-2 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-3 text-xs leading-relaxed text-muted sm:px-4">
             <LockSimple size={16} weight="fill" className="mt-0.5 shrink-0 text-sky" />
             <span>
-              누가 누구를 뽑았는지, 누가 어떤 글을 썼는지는 마스터를 포함해 아무도 볼 수 없어요. 글 내용으로 내가
-              드러나지 않게 써 주세요.
+              {hasPaper
+                ? "누가 누구를 뽑았는지, 누가 어떤 글을 썼는지는 마스터를 포함해 아무도 볼 수 없어요. 글 내용으로 내가 드러나지 않게 써 주세요."
+                : "누가 누구를 뽑았는지는 마스터를 포함해 아무도 볼 수 없어요."}
             </span>
           </p>
 
