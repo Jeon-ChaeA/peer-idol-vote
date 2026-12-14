@@ -12,49 +12,107 @@
   --color-muted: #9ca3af;
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
     "Malgun Gothic", sans-serif;
+
+  /*
+   * 반응형 구간 (docs/RESPONSIVE.md)
+   *   기본   ~359px  초소형 폰 (갤럭시 폴드 커버 등)
+   *   xs   360px~   일반 폰 (갤럭시 S, 아이폰 미니)
+   *   ph   400px~   큰 폰 (아이폰 Pro Max, 갤럭시 울트라)
+   *   sm   640px~   폰 가로·작은 태블릿
+   *   md   768px~   태블릿 세로
+   *   lg  1024px~   태블릿 가로·노트북
+   *   xl  1280px~   데스크톱
+   */
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-ph: 25rem;
 }
+
+/* 낮은 화면(폰 가로)에서는 상단바를 고정하지 않는다 */
+@custom-variant short (@media (max-height: 30rem));
 
 html {
   color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   background-color: var(--color-ink);
   color: #fff;
+  /* 한국어는 단어 중간에서 줄바꿈하지 않게 (고문/정 처럼 끊기는 것 방지), 긴 이메일은 필요하면 끊기 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
   /* 홈페이지 히어로의 은은한 네이비 그리드 + 코랄 빛 */
   background-image:
     radial-gradient(ellipse 80% 50% at 50% -10%, rgb(3 65 129 / 0.35), transparent 70%),
     radial-gradient(ellipse 40% 30% at 90% 10%, rgb(238 118 94 / 0.08), transparent 70%),
     linear-gradient(rgb(100 160 255 / 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgb(100 160 255 / 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
-  background-attachment: fixed;
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+}
+
+@media (min-width: 40rem) {
+  body {
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    background-attachment: fixed; /* 모바일 사파리는 fixed 배경이 버벅여서 큰 화면에서만 */
+  }
 }
 
 ::selection {
   background: rgb(238 118 94 / 0.35);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* 버튼: 손가락 터치 최소 44px 높이 */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1 rounded-[10px] px-6 py-3 text-[15px] font-bold transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] px-5 py-2.5 text-[15px] font-bold transition select-none disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:py-3;
 }
 
 @layer components {
+  /* ── 레이아웃 ───────────────────────────── */
   .page {
-    @apply mx-auto w-full max-w-2xl px-5 py-12 sm:py-16;
+    @apply mx-auto w-full max-w-2xl px-4 py-8 xs:px-5 ph:py-10 sm:px-6 sm:py-14 md:py-16 lg:max-w-3xl;
   }
   .page-wide {
-    @apply mx-auto w-full max-w-4xl px-5 py-12;
+    @apply mx-auto w-full max-w-4xl px-4 py-8 xs:px-5 ph:py-10 sm:px-6 sm:py-12;
   }
+  .page-narrow {
+    @apply mx-auto w-full max-w-md px-4 py-10 xs:px-5 ph:py-14 sm:py-20;
+  }
+
+  /* ── 타이포 ─────────────────────────────── */
+  .h1 {
+    @apply text-[28px] leading-tight font-extrabold tracking-tight xs:text-[32px] ph:text-4xl md:text-5xl;
+  }
+  .h1-sm {
+    @apply text-2xl leading-tight font-extrabold tracking-tight xs:text-[26px] ph:text-[28px] sm:text-3xl;
+  }
+  .h2 {
+    @apply text-xl leading-snug font-extrabold tracking-tight ph:text-[22px] sm:text-2xl;
+  }
+  .eyebrow {
+    @apply text-[11px] font-bold tracking-[0.16em] text-coral uppercase xs:text-xs xs:tracking-[0.18em];
+  }
+  .label {
+    @apply text-sm font-semibold text-soft;
+  }
+
+  /* ── 카드 ───────────────────────────────── */
   .card {
-    @apply rounded-2xl border border-sky/15 bg-white/[0.04] p-6 backdrop-blur-sm sm:p-8;
+    @apply rounded-xl border border-sky/15 bg-white/[0.04] p-4 backdrop-blur-sm xs:p-5 sm:rounded-2xl sm:p-7 md:p-8;
   }
   .card-glow {
     @apply border-coral/25;
     background-image: linear-gradient(135deg, rgb(238 118 94 / 0.08), transparent 60%);
-  }
-  .eyebrow {
-    @apply text-xs font-bold tracking-[0.18em] text-coral uppercase;
   }
   .pill {
     @apply inline-flex items-center gap-2 rounded-full border border-navy/50 bg-navy/15 px-3 py-1 text-xs font-semibold text-sky/90;
@@ -63,40 +121,58 @@ body {
     content: "";
     @apply h-1.5 w-1.5 rounded-full bg-sky;
   }
-  .label {
-    @apply text-sm font-semibold text-soft;
-  }
+
+  /* ── 입력: 모바일은 16px(아이폰 확대 방지), 큰 화면은 15px ── */
   .input {
-    @apply w-full rounded-[10px] border border-white/10 bg-white/[0.04] px-4 py-3 text-[15px] text-white outline-none placeholder:text-white/30 focus:border-coral/70 focus:ring-2 focus:ring-coral/20;
+    @apply min-h-12 w-full rounded-[10px] border border-white/10 bg-white/[0.04] px-3.5 py-3 text-base text-white outline-none placeholder:text-white/30 focus:border-coral/70 focus:ring-2 focus:ring-coral/20 xs:px-4 sm:min-h-0 sm:text-[15px];
   }
   .input option {
     @apply bg-ink text-white;
   }
+
+  /* ── 버튼 ───────────────────────────────── */
   .btn-primary {
-    @apply btn bg-coral text-ink shadow-[0_0_22px_rgb(238_118_94/0.3),0_4px_12px_rgb(0_0_0/0.3)] hover:bg-coral-dark;
+    @apply btn bg-coral text-ink shadow-[0_0_22px_rgb(238_118_94/0.3),0_4px_12px_rgb(0_0_0/0.3)] hover:bg-coral-dark active:scale-[0.98];
   }
   .btn-secondary {
-    @apply btn border border-white/20 bg-ink/50 text-white hover:border-white/40 hover:bg-white/5;
+    @apply btn border border-white/20 bg-ink/50 text-white hover:border-white/40 hover:bg-white/5 active:scale-[0.98];
   }
   .btn-danger {
     @apply btn border border-red-400/40 bg-red-500/10 text-red-300 hover:bg-red-500/20;
   }
+  /* 작은 버튼도 모바일에서는 터치하기 좋게 40px, 큰 화면에서만 촘촘하게 */
   .btn-sm {
-    @apply px-3 py-1.5 text-xs;
+    @apply min-h-10 px-3 py-2 text-[13px] sm:min-h-8 sm:py-1.5 sm:text-xs;
   }
+
+  /* ── 조각 ───────────────────────────────── */
   .badge {
-    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    @apply inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
   }
   .quote {
-    @apply rounded-xl border-l-2 border-coral bg-white/[0.04] px-5 py-4 text-[15px] leading-relaxed whitespace-pre-wrap text-soft;
+    @apply rounded-xl border-l-2 border-coral bg-white/[0.04] px-4 py-3.5 text-[15px] leading-relaxed whitespace-pre-wrap text-soft sm:px-5 sm:py-4;
   }
   .notice-done {
-    @apply rounded-xl border border-sky/20 bg-navy/15 px-5 py-6 text-center;
+    @apply rounded-xl border border-sky/20 bg-navy/15 px-4 py-6 text-center sm:px-5;
   }
   .notice-award {
-    @apply flex items-center gap-4 rounded-2xl border border-coral/40 bg-coral/10 px-5 py-4;
+    @apply flex items-start gap-3 rounded-xl border border-coral/40 bg-coral/10 px-4 py-4 sm:items-center sm:gap-4 sm:rounded-2xl sm:px-5;
   }
   .divider {
     @apply divide-y divide-white/5;
+  }
+
+  /*
+   * 하단 고정 행동 바 (폰에서만): 긴 롤링페이퍼를 쓰는 동안에도 진행 상황·다음 버튼이 항상 보이게.
+   * 640px 이상에서는 일반 흐름으로 돌아간다. 아이폰 홈 바 영역(safe-area)만큼 띄운다.
+   */
+  .action-bar {
+    @apply sticky bottom-0 z-10 -mx-4 border-t border-white/10 bg-ink/90 px-4 pt-3 backdrop-blur-md xs:-mx-5 xs:px-5 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  @media (min-width: 40rem) {
+    .action-bar {
+      padding-bottom: 0;
+    }
   }
 }

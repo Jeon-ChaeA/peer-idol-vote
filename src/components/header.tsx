@@ -1,25 +1,55 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SignOut } from "@phosphor-icons/react/ssr";
 import { getCurrentMaster, getSessionMember } from "@/lib/auth";
 import { APP_NAME, APP_TAGLINE, COMPANY } from "@/lib/brand";
+import { AdminNav } from "./admin-nav";
 
-function Brand({ href }: { href?: string }) {
+/**
+ * 로고 + 서비스 이름. 부제는 공간이 넉넉할 때만:
+ * 마스터(메뉴가 같이 있음)는 lg 이상, 그 외는 sm 이상.
+ */
+function Brand({ href, roomy }: { href?: string; roomy: boolean }) {
   const inner = (
     <>
-      <Image src="/logo-seabury.webp" alt={COMPANY} width={88} height={24} priority className="h-6 w-auto" />
-      <span className="h-4 w-px bg-white/20" />
-      <span className="font-bold tracking-tight">
+      <Image
+        src="/logo-seabury.webp"
+        alt={COMPANY}
+        width={88}
+        height={24}
+        priority
+        className="h-5 w-auto shrink-0 xs:h-6"
+      />
+      <span className="hidden h-4 w-px shrink-0 bg-white/20 min-[340px]:block" />
+      <span className="hidden truncate text-[15px] font-bold tracking-tight min-[340px]:inline sm:text-base">
         {APP_NAME}
-        <span className="ml-1.5 hidden font-medium text-coral sm:inline">· {APP_TAGLINE}</span>
+        <span className={`ml-1.5 hidden font-medium text-coral ${roomy ? "sm:inline" : "lg:inline"}`}>
+          · {APP_TAGLINE}
+        </span>
       </span>
     </>
   );
+  const cls = "flex min-w-0 items-center gap-2.5 xs:gap-3";
   return href ? (
-    <Link href={href} className="flex items-center gap-3">
+    <Link href={href} className={cls}>
       {inner}
     </Link>
   ) : (
-    <div className="flex items-center gap-3">{inner}</div>
+    <div className={cls}>{inner}</div>
+  );
+}
+
+function SignOutButton() {
+  return (
+    <form action="/auth/signout" method="post">
+      <button
+        aria-label="로그아웃"
+        className="flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-muted transition hover:text-coral ph:px-3"
+      >
+        <SignOut size={18} />
+        <span className="hidden ph:inline">로그아웃</span>
+      </button>
+    </form>
   );
 }
 
@@ -29,34 +59,20 @@ export async function Header() {
   const member = me ? null : await getSessionMember();
 
   return (
-    <header className="sticky top-0 z-10 border-b border-white/5 bg-ink/80 backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-4xl items-center gap-6 px-5 text-sm">
-        <Brand href={me ? "/admin" : member ? "/me" : undefined} />
-        {member && (
-          <div className="ml-auto flex items-center gap-4">
-            <span className="hidden text-muted sm:inline">{member.name}님</span>
-            <form action="/auth/signout" method="post">
-              <button className="text-muted hover:text-coral">로그아웃</button>
-            </form>
+    <header className="sticky top-0 z-20 border-b border-white/5 bg-ink/85 backdrop-blur-md short:static">
+      <nav className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4 text-sm xs:px-5 sm:h-16 sm:gap-6 sm:px-6">
+        <Brand href={me ? "/admin" : member ? "/me" : undefined} roomy={!me} />
+        {me && <AdminNav variant="inline" />}
+        {(me || member) && (
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
+            <span className="hidden text-muted md:inline">
+              {me ? `${me.name} · 마스터` : `${member!.name}님`}
+            </span>
+            <SignOutButton />
           </div>
         )}
-        {me && (
-          <>
-            <Link href="/admin" className="hidden text-muted hover:text-white sm:inline">
-              투표 관리
-            </Link>
-            <Link href="/admin/members" className="hidden text-muted hover:text-white sm:inline">
-              직원·링크
-            </Link>
-            <div className="ml-auto flex items-center gap-4">
-              <span className="hidden text-muted md:inline">{me.name} · 마스터</span>
-              <form action="/auth/signout" method="post">
-                <button className="text-muted hover:text-coral">로그아웃</button>
-              </form>
-            </div>
-          </>
-        )}
       </nav>
+      {me && <AdminNav variant="tabs" />}
     </header>
   );
 }

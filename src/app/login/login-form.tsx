@@ -8,7 +8,7 @@ export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
 
   return (
-    <form action={action} className="card space-y-5">
+    <form action={action} className="card space-y-4 sm:space-y-5">
       <label className="block">
         <span className="label">마스터 이메일</span>
         <input

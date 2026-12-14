@@ -8,12 +8,12 @@ import { EntryForm } from "./entry-form";
 /** 직원 공용 입구: 회사 이메일 → 인증번호 → 내 화면(/me) */
 export default function EntryPage() {
   return (
-    <main className="mx-auto w-full max-w-md px-5 py-20">
+    <main className="page-narrow">
       <div className="text-center">
         <span className="pill">익명 롤링페이퍼</span>
-        <h1 className="mt-5 text-4xl font-extrabold tracking-tight">{APP_NAME}</h1>
-        <p className="mt-2 text-lg font-semibold text-coral">{APP_TAGLINE}</p>
-        <p className="mt-3 mb-10 text-sm text-muted">
+        <h1 className="h1 mt-4 sm:mt-5">{APP_NAME}</h1>
+        <p className="mt-1.5 text-base font-semibold text-coral ph:text-lg">{APP_TAGLINE}</p>
+        <p className="mt-3 mb-8 text-sm leading-relaxed text-muted sm:mb-10">
           동료들에게 롤링페이퍼를 쓰고, 나의 최애 동료를 골라 주세요.
           <br />
           회사 이메일로 인증번호를 받아 들어와 주세요.

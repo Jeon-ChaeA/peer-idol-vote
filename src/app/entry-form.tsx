@@ -14,7 +14,7 @@ export function EntryForm() {
 
   if (!onCodeStep) {
     return (
-      <form action={send} className="card space-y-5">
+      <form action={send} className="card space-y-4 sm:space-y-5">
         <label className="block">
           <span className="label">회사 이메일</span>
           <input
@@ -42,12 +42,12 @@ export function EntryForm() {
   }
 
   return (
-    <form action={verify} className="card space-y-5">
+    <form action={verify} className="card space-y-4 sm:space-y-5">
       <input type="hidden" name="email" value={sendState.email} />
       <div className="flex items-start gap-3">
         <EnvelopeSimple size={28} className="shrink-0 text-coral" />
         <div className="text-sm">
-          <p className="font-semibold text-white">{sendState.email}</p>
+          <p className="font-semibold break-all text-white">{sendState.email}</p>
           <p className="mt-1 text-muted">{sendState.info}</p>
         </div>
       </div>
@@ -73,7 +73,7 @@ export function EntryForm() {
           required
           autoFocus
           placeholder="000000"
-          className="input mt-2 text-center font-mono text-2xl tracking-[0.5em]"
+          className="input mt-2 text-center font-mono text-2xl tracking-[0.35em] xs:tracking-[0.5em] sm:text-2xl"
         />
       </label>
       {verifyState.error && <p className="text-sm text-coral">{verifyState.error}</p>}
@@ -86,7 +86,7 @@ export function EntryForm() {
           </>
         )}
       </button>
-      <button type="button" onClick={() => setRestartAt(sendState)} className="w-full text-sm text-muted hover:text-white">
+      <button type="button" onClick={() => setRestartAt(sendState)} className="min-h-11 w-full text-sm text-muted hover:text-white">
         다른 이메일로 / 인증번호 다시 받기
       </button>
     </form>

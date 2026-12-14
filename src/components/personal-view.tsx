@@ -46,21 +46,21 @@ export async function PersonalView({ me, token }: { me: Member | null; token: st
   const others = members.filter((m) => m.id !== me.id).map((m) => ({ id: m.id, name: m.name }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 xs:space-y-6 sm:space-y-8">
       <MarkRead token={token} hasUnread={hasUnread} />
 
       <header>
         <span className="pill">익명 롤링페이퍼</span>
-        <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">{APP_NAME}</h1>
-        <p className="mt-2 text-lg font-semibold text-coral">{APP_TAGLINE}</p>
-        <p className="mt-3 text-soft">
+        <h1 className="h1 mt-4 sm:mt-5">{APP_NAME}</h1>
+        <p className="mt-1.5 text-base font-semibold text-coral ph:text-lg">{APP_TAGLINE}</p>
+        <p className="mt-3 text-[15px] leading-relaxed text-soft sm:text-base">
           {me.name}님, 안녕하세요. 동료들에게 마음을 한 장씩 담아 전해 주세요.
         </p>
       </header>
 
       {hasUnread && (
         <div className="notice-award">
-          <BellRinging size={28} weight="fill" className="shrink-0 text-coral" />
+          <BellRinging size={26} weight="fill" className="mt-0.5 shrink-0 text-coral sm:mt-0" />
           <div>
             <p className="font-bold text-white">결과가 공유되었어요!</p>
             <p className="text-sm text-soft">동료들이 {me.name}님께 남긴 롤링페이퍼를 아래에서 확인해 보세요.</p>
@@ -79,8 +79,8 @@ export async function PersonalView({ me, token }: { me: Member | null; token: st
           return (
             <section key={round.id} className="card">
               <p className="eyebrow">{round.kind === "runoff" ? "RUNOFF · 결선투표" : "ROLLING PAPER · 최애 픽"}</p>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight">{poll.title}</h2>
-              <div className="mt-6">
+              <h2 className="h2 mt-2">{poll.title}</h2>
+              <div className="mt-5 sm:mt-6">
                 {done ? (
                   <div className="notice-done">
                     <CheckCircle size={36} weight="fill" className="mx-auto mb-2 text-sky" />
@@ -111,11 +111,11 @@ export async function PersonalView({ me, token }: { me: Member | null; token: st
         <section key={poll.id} className={`card ${rank ? "card-glow" : ""}`}>
           <p className="eyebrow">ROLLING PAPER · {poll.title}</p>
           {rank ? (
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight">
+            <h2 className="h2 mt-3 flex flex-wrap items-center gap-x-2">
               <RankIcon rank={rank} /> 동료들의 최애 {rank}등으로 뽑혔어요
             </h2>
           ) : (
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight">{me.name}님에게 온 롤링페이퍼</h2>
+            <h2 className="h2 mt-3 flex flex-wrap items-center gap-x-2">{me.name}님에게 온 롤링페이퍼</h2>
           )}
           <p className="mt-1 text-sm text-muted">
             {messages.length}장 · 작성자 정보 없이, 무작위 순서로 보여 드려요.
@@ -123,7 +123,7 @@ export async function PersonalView({ me, token }: { me: Member | null; token: st
           {messages.length === 0 ? (
             <p className="mt-6 text-sm text-muted">아직 받은 글이 없어요.</p>
           ) : (
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-5 grid gap-2.5 sm:mt-6 sm:grid-cols-2 sm:gap-3">
               {messages.map((m, i) => (
                 <li key={i} className="quote">
                   {m}
@@ -142,7 +142,7 @@ export async function PersonalView({ me, token }: { me: Member | null; token: st
         </div>
       )}
 
-      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted">
+      <p className="flex items-start justify-center gap-1.5 px-2 text-center text-xs leading-relaxed text-muted">
         <Envelope size={14} />
         {token ? `이 링크는 ${me.name}님 전용이에요. 다른 사람과 공유하지 마세요.` : `${me.name}님으로 로그인되어 있어요.`}
       </p>

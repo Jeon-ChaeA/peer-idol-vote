@@ -65,22 +65,22 @@ async function PollDetail({
   const standings = poll.status === "closed" || poll.status === "published" ? await getStandings(poll) : null;
 
   return (
-    <div className="mt-4 space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-extrabold tracking-tight">{poll.title}</h1>
+    <div className="mt-3 space-y-4 sm:mt-4 sm:space-y-6">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h1 className="h1-sm">{poll.title}</h1>
         <StatusBadge status={poll.status} />
       </div>
 
       {/* 진행 상태 + 다음 행동 */}
-      <section className="card space-y-5">
+      <section className="card space-y-4 sm:space-y-5">
         {poll.status === "draft" && (
           <>
             <p className="text-sm text-muted">시작하면 활성 직원 모두가 투표할 수 있어요.</p>
-            <div className="flex flex-wrap gap-3">
-              <ActionButton action={openPoll.bind(null, id)} variant="primary" confirmText="투표를 시작할까요?">
+            <div className="grid gap-2.5 xs:grid-cols-2 sm:max-w-lg sm:gap-3">
+              <ActionButton fill action={openPoll.bind(null, id)} variant="primary" confirmText="투표를 시작할까요?">
                 투표 시작
               </ActionButton>
-              <ActionButton action={deleteDraftPoll.bind(null, id)} variant="danger" confirmText="이 투표를 삭제할까요?">
+              <ActionButton fill action={deleteDraftPoll.bind(null, id)} variant="danger" confirmText="이 투표를 삭제할까요?">
                 삭제
               </ActionButton>
             </div>
@@ -95,9 +95,9 @@ async function PollDetail({
                   ? `결선투표 진행 중 · 후보: ${openRound.candidate_ids?.map(nameOf).join(", ")}`
                   : "1라운드 진행 중"}
               </p>
-              <p className="mt-2 text-4xl font-extrabold tracking-tight">
+              <p className="mt-2 text-[34px] leading-none font-extrabold tracking-tight sm:text-4xl">
                 {participated}
-                <span className="text-lg text-muted"> / {openRound.eligible_count}명 참여</span>
+                <span className="text-base font-bold text-muted sm:text-lg"> / {openRound.eligible_count}명 참여</span>
               </p>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
@@ -107,13 +107,14 @@ async function PollDetail({
               </div>
               <p className="mt-2 text-xs text-muted">누가 참여했는지는 표시하지 않아요.</p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="grid gap-2.5 xs:grid-cols-2 sm:max-w-lg sm:gap-3">
               {me && tokens[me.id] && (
-                <Link href={`/v/${tokens[me.id]}`} className="btn-secondary">
+                <Link href={`/v/${tokens[me.id]}`} className="btn-secondary w-full sm:w-auto">
                   내 링크로 투표하기
                 </Link>
               )}
             <ActionButton
+              fill
               action={closeCurrentRound.bind(null, id)}
               variant="primary"
               confirmText="투표를 마감할까요? 마감 후에는 더 이상 투표할 수 없어요."
@@ -132,8 +133,9 @@ async function PollDetail({
             <p className="text-sm text-muted">
               결선투표를 열면 동점자만 후보로 올라가고 전 직원이 다시 투표해요. 동점자 본인은 자기를 뽑을 수 없어요.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="grid gap-2.5 xs:grid-cols-2 sm:max-w-lg sm:gap-3">
               <ActionButton
+                fill
                 action={startRunoff.bind(null, id)}
                 variant="primary"
                 confirmText="결선투표를 시작할까요?"
@@ -141,6 +143,7 @@ async function PollDetail({
                 결선투표 시작
               </ActionButton>
               <ActionButton
+                fill
                 action={acceptTie.bind(null, id)}
                 confirmText="결선 없이 공동 1등으로 확정할까요?"
               >
@@ -159,13 +162,14 @@ async function PollDetail({
             <p className="text-sm text-muted">
               순위가 확정되었어요. 결과를 확인한 뒤 [결과 공유]를 누르면 모든 직원이 자기에게 온 롤링페이퍼를 보고, 1·2·3등에게는 순위도 알려져요.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="grid gap-2.5 xs:grid-cols-2 sm:max-w-lg sm:gap-3">
               {!showResults && (
-                <Link href={`/admin/polls/${id}?results=1`} className="btn-secondary">
+                <Link href={`/admin/polls/${id}?results=1`} className="btn-secondary w-full sm:w-auto">
                   결과 보기
                 </Link>
               )}
               <ActionButton
+                fill
                 action={publishResults.bind(null, id)}
                 variant="primary"
                 confirmText="결과를 공유할까요? 모든 직원에게 알림이 가고, 되돌릴 수 없어요."
@@ -177,7 +181,7 @@ async function PollDetail({
         )}
 
         {poll.status === "published" && (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <p className="text-sm text-muted">
               결과를 공유했어요
               {poll.published_at &&
@@ -185,7 +189,7 @@ async function PollDetail({
               .
             </p>
             {!showResults && (
-              <Link href={`/admin/polls/${id}?results=1`} className="btn-secondary">
+              <Link href={`/admin/polls/${id}?results=1`} className="btn-secondary w-full sm:w-auto">
                 결과 보기
               </Link>
             )}
@@ -201,18 +205,18 @@ async function PollDetail({
 
       {/* 결과 보기 */}
       {showResults && standings?.status === "final" && (
-        <section className="space-y-4">
+        <section className="space-y-3 sm:space-y-4">
           <p className="eyebrow">RESULTS</p>
-          <h2 className="-mt-2 text-2xl font-extrabold tracking-tight">결과</h2>
+          <h2 className="h2 -mt-2">결과</h2>
           {await Promise.all(
             standings.placements.map(async (p) => {
               const comments = await getMessagesFor(id, p.memberId);
               return (
                 <div key={p.memberId} className={`card ${p.rank === 1 ? "card-glow" : ""}`}>
-                  <p className="text-2xl font-extrabold tracking-tight">
+                  <p className="h2 flex flex-wrap items-center gap-x-2">
                     <RankIcon rank={p.rank} /> {p.rank}등 · {nameOf(p.memberId)}
                   </p>
-                  <ul className="mt-5 space-y-3">
+                  <ul className="mt-4 grid gap-2.5 sm:mt-5 sm:grid-cols-2 sm:gap-3">
                     {comments.map((c, i) => (
                       <li key={i} className="quote">
                         {c}

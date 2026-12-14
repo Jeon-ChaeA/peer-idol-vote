@@ -10,22 +10,25 @@ export function ActionButton({
   confirmText,
   variant = "secondary",
   small = false,
+  fill = false,
 }: {
   action: () => Promise<Result>;
   children: React.ReactNode;
   confirmText?: string;
   variant?: "primary" | "secondary" | "danger";
   small?: boolean;
+  /** 부모 칸을 가득 채움 (폰에서 2열 버튼 그리드용) */
+  fill?: boolean;
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <span className="inline-flex flex-col gap-1">
+    <span className={`${fill ? "flex w-full" : "inline-flex"} flex-col gap-1`}>
       <button
         type="button"
         disabled={pending}
-        className={`btn-${variant} ${small ? "btn-sm" : ""}`}
+        className={`btn-${variant} ${small ? "btn-sm" : ""} ${fill ? "w-full" : ""}`}
         onClick={() => {
           if (confirmText && !confirm(confirmText)) return;
           setError(null);
