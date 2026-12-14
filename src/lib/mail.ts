@@ -37,7 +37,7 @@ export async function sendCodeMail(to: string, name: string, code: string): Prom
   <div style="max-width:420px;margin:0 auto;background:#14141c;border:1px solid rgba(100,160,255,.15);border-radius:16px;padding:28px">
     <p style="margin:0;color:#ee765e;font-size:12px;font-weight:700;letter-spacing:.18em">VERIFICATION</p>
     <h1 style="margin:8px 0 0;font-size:20px">${escape(APP_NAME)}</h1>
-    <p style="color:#c9d0dc;font-size:14px;line-height:1.6">${escape(name)}님, 아래 인증번호를 10분 안에 입력해 주세요.</p>
+    <p style="color:#c9d0dc;font-size:14px;line-height:1.6">${escape(name)}님, 한 해 동안 고마웠어요. 아래 인증번호를 10분 안에 입력해 주세요.</p>
     <p style="font-size:34px;font-weight:800;letter-spacing:.3em;margin:20px 0;color:#fff">${code}</p>
     <p style="color:#9ca3af;font-size:12px;line-height:1.6">본인이 요청하지 않았다면 이 메일은 무시해도 돼요.<br>${escape(COMPANY)}</p>
   </div>

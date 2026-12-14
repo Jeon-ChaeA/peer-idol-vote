@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { db } from "@/lib/supabase/admin";
 import { decryptComment, shuffle } from "@/lib/crypto";
 import { computeStandings, type RoundTally, type Standings } from "@/lib/ranking";
@@ -118,6 +119,7 @@ export async function getStandings(poll: Poll): Promise<Standings> {
 
 /** 특정 직원이 이 투표에서 받은 롤링페이퍼 — 복호화 후 무작위 순서 */
 export async function getMessagesFor(pollId: string, memberId: string): Promise<string[]> {
+  await io(); // 무작위 섞기를 요청마다 새로
   const roundIds = (await listRounds(pollId)).map((r) => r.id);
   if (roundIds.length === 0) return [];
   const rows = must(

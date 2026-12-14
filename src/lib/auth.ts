@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { MEMBER_COOKIE, passwordVersion, readSessionValue, SESSION_COOKIE } from "@/lib/session";
 import { db } from "@/lib/supabase/admin";
 
@@ -17,6 +18,7 @@ const MEMBER_COLS = "id, email, name, role, active";
 /** 비밀번호로 로그인한 마스터. 마스터가 아니거나 미로그인·비밀번호 변경 후면 null. 요청당 1회만 조회. */
 export const getCurrentMaster = cache(async (): Promise<Member | null> => {
   const store = await cookies();
+  await io(); // 세션 만료 확인에 현재 시각을 쓰므로, 미리 렌더링하지 않고 요청마다 계산
   const session = readSessionValue(store.get(SESSION_COOKIE)?.value);
   if (!session) return null;
 
@@ -51,6 +53,7 @@ export const getMemberByToken = cache(async (token: string): Promise<Member | nu
 /** 이메일 인증번호로 로그인한 직원. 링크를 새로 발급하면 로그인이 풀린다. */
 export const getSessionMember = cache(async (): Promise<Member | null> => {
   const store = await cookies();
+  await io();
   const session = readSessionValue(store.get(MEMBER_COOKIE)?.value);
   if (!session) return null;
   const { data } = await db()

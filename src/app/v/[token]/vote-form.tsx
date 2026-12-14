@@ -71,7 +71,7 @@ export function VoteForm({
       <div className="notice-done">
         <CheckCircle size={36} weight="fill" className="mx-auto mb-2 text-sky" />
         <p className="text-lg font-bold text-white">참여 완료!</p>
-        <p className="mt-1 text-sm text-soft">마음을 전해 줘서 고마워요. 결과가 공유되면 이 링크에서 확인할 수 있어요.</p>
+        <p className="mt-1 text-sm text-soft">마음을 전해 줘서 고마워요. 결과가 공유되면 {token ? "이 링크에서" : "여기서"} 확인할 수 있어요.</p>
       </div>
     );
   }

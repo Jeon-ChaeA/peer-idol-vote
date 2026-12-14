@@ -10,10 +10,10 @@ export default function EntryPage() {
   return (
     <main className="mx-auto w-full max-w-md px-5 py-20">
       <div className="text-center">
-        <span className="pill">익명 동료 투표</span>
+        <span className="pill">익명 롤링페이퍼</span>
         <h1 className="mt-5 text-4xl font-extrabold tracking-tight">{APP_NAME}</h1>
         <p className="mt-3 mb-10 text-sm text-muted">
-          {APP_TAGLINE}
+          {APP_TAGLINE}. 동료들에게 마음을 전하고 최애 동료를 골라 주세요.
           <br />
           회사 이메일로 인증번호를 받아 들어와 주세요.
         </p>

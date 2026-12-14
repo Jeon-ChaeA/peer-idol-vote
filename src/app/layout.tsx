@@ -5,7 +5,7 @@ import { APP_NAME, APP_TAGLINE, COMPANY } from "@/lib/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: APP_NAME,
+  title: `${APP_NAME} · ${APP_TAGLINE}`,
   description: APP_TAGLINE,
   robots: { index: false, follow: false },
 };

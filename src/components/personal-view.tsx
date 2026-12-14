@@ -50,10 +50,10 @@ export async function PersonalView({ me, token }: { me: Member | null; token: st
       <MarkRead token={token} hasUnread={hasUnread} />
 
       <header>
-        <span className="pill">익명 동료 투표</span>
+        <span className="pill">익명 롤링페이퍼</span>
         <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">{APP_NAME}</h1>
         <p className="mt-3 text-soft">
-          {me.name}님, 안녕하세요. {APP_TAGLINE}
+          {me.name}님, {APP_TAGLINE}. 동료들에게도 마음을 전해 주세요.
         </p>
       </header>
 
@@ -84,7 +84,7 @@ export async function PersonalView({ me, token }: { me: Member | null; token: st
                   <div className="notice-done">
                     <CheckCircle size={36} weight="fill" className="mx-auto mb-2 text-sky" />
                     <p className="font-bold text-white">이미 참여했어요</p>
-                    <p className="mt-1 text-sm text-soft">결과가 공유되면 이 링크에서 확인할 수 있어요.</p>
+                    <p className="mt-1 text-sm text-soft">결과가 공유되면 {token ? "이 링크에서" : "여기서"} 확인할 수 있어요.</p>
                   </div>
                 ) : candidates.length === 0 ? (
                   <p className="text-sm text-muted">선택할 수 있는 동료가 없어요.</p>
