@@ -97,6 +97,8 @@ notifications   (id, user_id, type, poll_id, read_at, created_at)
 
 - 2026-12-14: 마스터 로그인을 Supabase 메일 링크 → 이메일+비밀번호로 변경(메일 한도·사내 메일 필터 문제). scrypt 해시(`members.password_hash`, 0005), HMAC 서명 쿠키 세션(7일, 비밀번호 변경 시 무효화), 이메일별 연속 실패 제한. `@supabase/ssr` 제거. 첫 비밀번호는 `npm run set-password`.
 
+- 2026-12-14: 직원 로그인 추가 — 공용 입구(`/`)에서 회사 이메일 → 6자리 인증번호(10분, 5회 실패 시 무효, 1분 재전송 제한, HMAC 저장) → 30일 로그인 쿠키(`/me`). 개인 링크 재발급 시 로그인도 무효화. SMTP(nodemailer)로 발송, 미설정 시 로컬 개발 모드에서만 화면 표시. 개인 링크는 이메일 없는 직원용 예비로 유지. `email_codes` 테이블(0006).
+
 ## 11. 구현 메모
 - 브라우저는 Supabase를 직접 호출하지 않는다. 모든 데이터 접근은 서버(secret key)에서만.
 - 라운드 마감(`close_round`) 시 투표함을 새 id·무작위 순서로 다시 기록해 participations와의 저장 순서·트랜잭션 연결을 끊는다.

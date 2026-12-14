@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getCurrentMaster } from "@/lib/auth";
+import { getCurrentMaster, getSessionMember } from "@/lib/auth";
 import { APP_NAME, COMPANY } from "@/lib/brand";
 
 function Brand({ href }: { href?: string }) {
@@ -23,11 +23,20 @@ function Brand({ href }: { href?: string }) {
 /** 상단바: 모두에게 회사 로고를 보여 주고, 마스터로 로그인했을 때만 관리 메뉴를 붙인다. */
 export async function Header() {
   const me = await getCurrentMaster();
+  const member = me ? null : await getSessionMember();
 
   return (
     <header className="sticky top-0 z-10 border-b border-white/5 bg-ink/80 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-4xl items-center gap-6 px-5 text-sm">
-        <Brand href={me ? "/admin" : undefined} />
+        <Brand href={me ? "/admin" : member ? "/me" : undefined} />
+        {member && (
+          <div className="ml-auto flex items-center gap-4">
+            <span className="hidden text-muted sm:inline">{member.name}님</span>
+            <form action="/auth/signout" method="post">
+              <button className="text-muted hover:text-coral">로그아웃</button>
+            </form>
+          </div>
+        )}
         {me && (
           <>
             <Link href="/admin" className="hidden text-muted hover:text-white sm:inline">

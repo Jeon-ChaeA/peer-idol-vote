@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { assertToken, AuthError } from "@/lib/auth";
+import { assertVoter, AuthError } from "@/lib/auth";
 import { db } from "@/lib/supabase/admin";
 import { encryptComment } from "@/lib/crypto";
 import { PAPER_MAX, PAPER_MIN } from "@/lib/rules";
@@ -19,9 +19,9 @@ const ERRORS: Record<string, string> = {
   ALREADY_VOTED: "이미 참여했어요. 투표는 한 번만 할 수 있어요.",
 };
 
-export async function submitVote(token: string, _prev: VoteState, formData: FormData): Promise<VoteState> {
+export async function submitVote(token: string | null, _prev: VoteState, formData: FormData): Promise<VoteState> {
   try {
-    const me = await assertToken(token);
+    const me = await assertVoter(token);
     const roundId = String(formData.get("roundId") ?? "");
     const picks = formData.getAll("pick").map(String).filter(Boolean);
     const recipients = formData.getAll("recipientId").map(String);
@@ -57,8 +57,8 @@ export async function submitVote(token: string, _prev: VoteState, formData: Form
   }
 }
 
-export async function markAllRead(token: string): Promise<void> {
-  const me = await assertToken(token);
+export async function markAllRead(token: string | null): Promise<void> {
+  const me = await assertVoter(token);
   await db()
     .from("notifications")
     .update({ read_at: new Date().toISOString() })

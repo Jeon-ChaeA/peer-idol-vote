@@ -62,16 +62,26 @@ export async function addMembersBulk(_prev: ActionResult, formData: FormData): P
     const bad = rows.find(([, email]) => email && !EMAIL_RE.test(email.toLowerCase()));
     if (bad) return `이메일 형식을 확인해 주세요: ${bad[0]}, ${bad[1]}`;
 
-    const { data: existing } = await db().from("members").select("name, email");
-    const names = new Set(((existing ?? []) as { name: string }[]).map((m) => m.name));
+    const { data: existing } = await db().from("members").select("id, name, email");
+    const rowsExisting = (existing ?? []) as { id: string; name: string; email: string | null }[];
+    const names = new Set(rowsExisting.map((m) => m.name));
+    const noEmailByName = new Map(rowsExisting.filter((m) => !m.email).map((m) => [m.name, m.id]));
     const emails = new Set(
       ((existing ?? []) as { email: string | null }[]).map((m) => m.email).filter(Boolean) as string[],
     );
 
     const toInsert: { name: string; email: string | null }[] = [];
     let skipped = 0;
+    const emailUpdates: { id: string; email: string }[] = [];
     for (const [name, emailRaw] of rows) {
       const email = emailRaw ? emailRaw.toLowerCase() : null;
+      // 이미 있는 직원인데 이메일이 비어 있으면 이메일만 채운다
+      if (names.has(name) && email && !emails.has(email) && noEmailByName.has(name)) {
+        emailUpdates.push({ id: noEmailByName.get(name)!, email });
+        noEmailByName.delete(name);
+        emails.add(email);
+        continue;
+      }
       if (names.has(name) || (email && emails.has(email))) {
         skipped++;
         continue;
@@ -85,8 +95,15 @@ export async function addMembersBulk(_prev: ActionResult, formData: FormData): P
       const { error } = await db().from("members").insert(toInsert);
       if (error) throw error;
     }
+    for (const u of emailUpdates) {
+      const { error } = await db().from("members").update({ email: u.email }).eq("id", u.id);
+      if (error) throw error;
+    }
     return {
-      message: `${toInsert.length}명 등록했어요.${skipped ? ` 이미 있는 ${skipped}명은 건너뛰었어요.` : ""}`,
+      message:
+        `${toInsert.length}명 등록했어요.` +
+        (emailUpdates.length ? ` ${emailUpdates.length}명은 이메일을 추가했어요.` : "") +
+        (skipped ? ` 이미 있는 ${skipped}명은 건너뛰었어요.` : ""),
     };
   });
 }

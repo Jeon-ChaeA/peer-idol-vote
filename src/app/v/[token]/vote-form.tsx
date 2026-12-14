@@ -16,13 +16,16 @@ type Draft = { messages: Record<string, string>; picks: string[] };
  */
 export function VoteForm({
   token,
+  memberId,
   roundId,
   kind,
   colleagues,
   candidates,
   picks,
 }: {
-  token: string;
+  /** 개인 링크로 들어왔으면 토큰, 이메일 로그인이면 null */
+  token: string | null;
+  memberId: string;
   roundId: string;
   kind: "main" | "runoff";
   /** 롤링페이퍼를 쓸 동료 (본인 제외 활성 직원 전원). 결선이면 빈 배열 */
@@ -32,7 +35,7 @@ export function VoteForm({
   picks: number;
 }) {
   const [state, action, pending] = useActionState<VoteState, FormData>(submitVote.bind(null, token), {});
-  const storageKey = `piv:${token.slice(0, 12)}:${roundId}`;
+  const storageKey = `piv:${memberId.slice(0, 8)}:${roundId}`;
   const hasPaper = kind === "main" && colleagues.length > 0;
 
   const [step, setStep] = useState<"paper" | "pick">(hasPaper ? "paper" : "pick");

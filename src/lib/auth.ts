@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { passwordVersion, readSessionValue, SESSION_COOKIE } from "@/lib/session";
+import { MEMBER_COOKIE, passwordVersion, readSessionValue, SESSION_COOKIE } from "@/lib/session";
 import { db } from "@/lib/supabase/admin";
 
 export type Member = {
@@ -48,6 +48,29 @@ export const getMemberByToken = cache(async (token: string): Promise<Member | nu
   return (data as Member | null) ?? null;
 });
 
+/** 이메일 인증번호로 로그인한 직원. 링크를 새로 발급하면 로그인이 풀린다. */
+export const getSessionMember = cache(async (): Promise<Member | null> => {
+  const store = await cookies();
+  const session = readSessionValue(store.get(MEMBER_COOKIE)?.value);
+  if (!session) return null;
+  const { data } = await db()
+    .from("members")
+    .select(`${MEMBER_COLS}, vote_token`)
+    .eq("id", session.mid)
+    .eq("active", true)
+    .maybeSingle();
+  const row = data as (Member & { vote_token: string }) | null;
+  if (!row || passwordVersion(row.vote_token) !== session.pv) return null;
+  const { vote_token: _omit, ...member } = row;
+  void _omit;
+  return member;
+});
+
+/** 개인 링크 토큰이 있으면 토큰으로, 없으면 로그인 쿠키로 직원을 확인 */
+export async function getVoter(token: string | null): Promise<Member | null> {
+  return token ? getMemberByToken(token) : getSessionMember();
+}
+
 export class AuthError extends Error {}
 
 /** Server Action 안에서 매번 다시 확인 */
@@ -57,8 +80,14 @@ export async function assertMaster(): Promise<Member> {
   return m;
 }
 
-export async function assertToken(token: string): Promise<Member> {
-  const m = await getMemberByToken(token);
-  if (!m) throw new AuthError("링크가 올바르지 않거나 만료되었어요. 마스터에게 새 링크를 요청해 주세요.");
+export async function assertVoter(token: string | null): Promise<Member> {
+  const m = await getVoter(token);
+  if (!m) {
+    throw new AuthError(
+      token
+        ? "링크가 올바르지 않거나 만료되었어요. 마스터에게 새 링크를 요청해 주세요."
+        : "로그인이 풀렸어요. 첫 화면에서 이메일로 다시 들어와 주세요.",
+    );
+  }
   return m;
 }

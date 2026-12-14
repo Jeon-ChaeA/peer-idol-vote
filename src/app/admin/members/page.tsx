@@ -31,7 +31,7 @@ async function Members() {
       <section className="card">
         <h2 className="text-lg font-bold">명단 한 번에 등록</h2>
         <p className="mt-1 text-sm text-muted">
-          엑셀이나 메신저에서 이름 목록을 복사해 붙여 넣으세요. 한 줄에 한 명이에요. 이메일은 없어도 돼요.
+          엑셀에서 「이름, 회사 이메일」 목록을 복사해 붙여 넣으세요. 한 줄에 한 명이에요. 직원은 이 이메일로 인증번호를 받아 들어와요.
         </p>
         <FormWithState action={addMembersBulk} className="mt-4 flex flex-col gap-3">
           <textarea
@@ -46,7 +46,7 @@ async function Members() {
           </div>
         </FormWithState>
         <p className="mt-3 text-xs text-muted">
-          같은 이름이 이미 있으면 건너뛰어요. 등록하면 각자의 투표 링크가 자동으로 만들어져요.
+          같은 이름이 이미 있으면 건너뛰고, 그 직원의 이메일이 비어 있으면 이메일만 채워요. 이메일이 없는 직원은 아래 개인 링크로 참여할 수 있어요.
         </p>
       </section>
 
