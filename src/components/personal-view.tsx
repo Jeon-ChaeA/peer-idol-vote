@@ -24,10 +24,10 @@ export async function PersonalView({ me, token }: { me: Member | null; token: st
         <p className="mt-2 text-sm text-muted">
           {token
             ? "링크가 잘못되었거나 새로 발급되었어요. 첫 화면에서 이메일로 들어오거나, 마스터에게 새 링크를 요청해 주세요."
-            : "첫 화면에서 회사 이메일로 인증번호를 받아 들어와 주세요."}
+            : "첫 화면에서 회사 이메일로 인증번호를 받아 다시 시작해 주세요."}
         </p>
         <Link href="/" className="btn-primary mt-6">
-          이메일로 들어가기
+          이메일로 인증하러 가기
         </Link>
       </div>
     );
@@ -138,7 +138,7 @@ export async function PersonalView({ me, token }: { me: Member | null; token: st
         <div className="card text-center">
           <CalendarBlank size={40} className="mx-auto mb-3 text-muted" />
           <p className="font-bold">지금 진행 중인 투표가 없어요</p>
-          <p className="mt-2 text-sm text-muted">투표가 열리면 이 링크로 다시 들어와 주세요.</p>
+          <p className="mt-2 text-sm text-muted">투표가 열리면 다시 방문해 주세요.</p>
         </div>
       )}
 

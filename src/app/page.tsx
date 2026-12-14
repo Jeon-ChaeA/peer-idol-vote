@@ -16,7 +16,7 @@ export default function EntryPage() {
         <p className="mt-3 mb-8 text-sm leading-relaxed text-muted sm:mb-10">
           동료들에게 롤링페이퍼를 쓰고, 나의 최애 동료를 골라 주세요.
           <br />
-          회사 이메일로 인증번호를 받아 들어와 주세요.
+          회사 이메일로 인증번호를 받아 시작해 주세요.
         </p>
       </div>
       <Suspense fallback={<div className="card h-48 animate-pulse" />}>

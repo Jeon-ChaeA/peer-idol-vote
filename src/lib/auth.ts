@@ -89,7 +89,7 @@ export async function assertVoter(token: string | null): Promise<Member> {
     throw new AuthError(
       token
         ? "링크가 올바르지 않거나 만료되었어요. 마스터에게 새 링크를 요청해 주세요."
-        : "로그인이 풀렸어요. 첫 화면에서 이메일로 다시 들어와 주세요.",
+        : "로그인이 풀렸어요. 첫 화면에서 이메일로 다시 인증해 주세요.",
     );
   }
   return m;

@@ -30,10 +30,10 @@ export function EntryForm() {
         {sendState.error && <p className="text-sm text-coral">{sendState.error}</p>}
         <button type="submit" disabled={sending} className="btn-primary w-full">
           {sending ? (
-            "보내는 중…"
+            "인증번호 보내는 중…"
           ) : (
             <>
-              인증번호 받기 <ArrowRight size={16} weight="bold" />
+              이메일로 인증번호 받기 <ArrowRight size={16} weight="bold" />
             </>
           )}
         </button>
@@ -63,7 +63,7 @@ export function EntryForm() {
       )}
 
       <label className="block">
-        <span className="label">인증번호 6자리</span>
+        <span className="label">메일로 받은 인증번호 6자리</span>
         <input
           name="code"
           inputMode="numeric"
@@ -79,15 +79,15 @@ export function EntryForm() {
       {verifyState.error && <p className="text-sm text-coral">{verifyState.error}</p>}
       <button type="submit" disabled={verifying} className="btn-primary w-full">
         {verifying ? (
-          "확인 중…"
+          "인증번호 확인 중…"
         ) : (
           <>
-            들어가기 <ArrowRight size={16} weight="bold" />
+            인증하고 롤링페이퍼 쓰기 <ArrowRight size={16} weight="bold" />
           </>
         )}
       </button>
       <button type="button" onClick={() => setRestartAt(sendState)} className="min-h-11 w-full text-sm text-muted hover:text-white">
-        다른 이메일로 / 인증번호 다시 받기
+        이메일 다시 입력하기 · 인증번호 다시 받기
       </button>
     </form>
   );
