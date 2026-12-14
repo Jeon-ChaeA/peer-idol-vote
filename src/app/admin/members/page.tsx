@@ -4,7 +4,7 @@ import { listMembers, listMemberTokens } from "@/lib/data";
 import { ActionButton } from "@/components/action-button";
 import { CopyButton } from "@/components/copy-button";
 import { FormWithState } from "@/components/form-with-state";
-import { addMember, addMembersBulk, regenerateLink, setMasterPassword, setMemberActive, setMemberRole } from "../actions";
+import { addMember, addMembersBulk, deleteMember, regenerateLink, setMasterPassword, setMemberActive, setMemberRole } from "../actions";
 import { MasterGate } from "../master-gate";
 import { CaretDown } from "@phosphor-icons/react/ssr";
 
@@ -110,7 +110,7 @@ async function Members() {
           링크는 본인 확인 수단이에요. 각자에게 개인 메신저로 보내 주세요. 유출되면 [새 링크]로 바로 바꿀 수 있어요.
         </p>
 
-        {/* 폰: 이름 줄 아래 버튼 2×2 → 태블릿(md)부터: 이름 왼쪽, 버튼 오른쪽 한 줄 */}
+        {/* 폰: 이름 줄 아래 버튼 2열 → 태블릿(md)부터: 이름 왼쪽, 버튼 오른쪽 한 줄 */}
         <ul className="divider mt-3 sm:mt-4">
           {members.map((m) => (
             <li
@@ -132,7 +132,8 @@ async function Members() {
                   <p className="mt-0.5 text-xs text-white/30">이메일 없음 · 개인 링크로 참여</p>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-2 xs:gap-2.5 md:shrink-0 md:grid-cols-[repeat(4,auto)] md:gap-2">
+              {/* 폰: 2열(버튼 수가 홀수면 마지막 버튼이 한 줄 전체) → md부터: 오른쪽에 한 줄 */}
+              <div className="grid grid-cols-2 gap-2 xs:gap-2.5 [&>*:last-child:nth-child(odd)]:col-span-2 md:shrink-0 md:grid-flow-col md:auto-cols-max md:grid-cols-none md:gap-2 md:[&>*:last-child:nth-child(odd)]:col-span-1">
                 {m.active && <CopyButton fill path={linkOf(m.id)} />}
                 {m.active && (
                   <ActionButton
@@ -159,6 +160,17 @@ async function Members() {
                 >
                   {m.active ? "비활성화" : "다시 활성화"}
                 </ActionButton>
+                {m.id !== me?.id && (
+                  <ActionButton
+                    small
+                    fill
+                    variant="danger"
+                    action={deleteMember.bind(null, m.id)}
+                    confirmText={`${m.name}님을 명단에서 영구 삭제할까요? 되돌릴 수 없어요.\n(투표 기록이 남아 있는 직원은 삭제되지 않아요.)`}
+                  >
+                    삭제
+                  </ActionButton>
+                )}
               </div>
             </li>
           ))}

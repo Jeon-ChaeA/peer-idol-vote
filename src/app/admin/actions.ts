@@ -123,6 +123,35 @@ export async function setMemberActive(memberId: string, active: boolean): Promis
   });
 }
 
+/**
+ * 직원 영구 삭제. 이미 투표에 참여했거나 표·롤링페이퍼·순위가 남아 있는 직원은 지울 수 없다
+ * (지우면 지난 결과가 깨짐). 그런 직원은 비활성화하거나, 해당 투표를 먼저 삭제해야 한다.
+ */
+export async function deleteMember(memberId: string): Promise<ActionResult> {
+  return run(async () => {
+    const me = await assertMaster();
+    if (me.id === memberId) return "본인은 삭제할 수 없어요.";
+    if (await wouldRemoveLastMaster(memberId)) return "마지막 마스터는 삭제할 수 없어요.";
+
+    const linked = await Promise.all([
+      db().from("participations").select("*", { count: "exact", head: true }).eq("member_id", memberId),
+      db().from("ballots").select("*", { count: "exact", head: true }).eq("nominee_id", memberId),
+      db().from("messages").select("*", { count: "exact", head: true }).eq("recipient_id", memberId),
+      db().from("results").select("*", { count: "exact", head: true }).eq("member_id", memberId),
+    ]);
+    for (const r of linked) if (r.error) throw r.error;
+    if (linked.some((r) => (r.count ?? 0) > 0)) {
+      return "투표 기록이 남아 있는 직원이라 삭제할 수 없어요. 비활성화하거나, 그 투표를 먼저 삭제해 주세요.";
+    }
+
+    const { error } = await db().from("members").delete().eq("id", memberId);
+    if (error?.code === "23503") {
+      return "투표 기록이 남아 있는 직원이라 삭제할 수 없어요. 비활성화하거나, 그 투표를 먼저 삭제해 주세요.";
+    }
+    if (error) throw error;
+  });
+}
+
 export async function setMemberRole(memberId: string, role: "master" | "member"): Promise<ActionResult> {
   return run(async () => {
     if (role === "member" && (await wouldRemoveLastMaster(memberId))) return "마지막 마스터의 권한은 바꿀 수 없어요.";
