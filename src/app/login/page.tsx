@@ -1,8 +1,7 @@
-import { Suspense } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { LoginForm } from "./login-form";
 
-export default function LoginPage({ searchParams }: PageProps<"/login">) {
+export default function LoginPage() {
   return (
     <main className="mx-auto w-full max-w-md px-5 py-20">
       <div className="text-center">
@@ -14,14 +13,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           직원은 마스터에게 받은 개인 투표 링크로 참여해 주세요.
         </p>
       </div>
-      <Suspense fallback={<div className="card h-48" />}>
-        <Form searchParams={searchParams} />
-      </Suspense>
+      <LoginForm />
     </main>
   );
-}
-
-async function Form({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
-  const sp = await searchParams;
-  return <LoginForm linkError={sp.error === "link"} />;
 }

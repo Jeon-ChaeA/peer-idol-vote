@@ -1,6 +1,6 @@
 # 동료들의 우상 (peer-idol-vote)
 
-동료들이 익명으로 동료를 추천하는 투표 사이트예요. 투표마다 주제(예: "2026 올해의 동료")를 정해 여러 번 쓸 수 있어요. 직원은 로그인 없이 **개인 투표 링크**로 참여하고, 마스터만 메일로 로그인해요.
+동료들이 익명으로 동료를 추천하는 투표 사이트예요. 투표마다 주제(예: "2026 올해의 동료")를 정해 여러 번 쓸 수 있어요. 직원은 로그인 없이 **개인 투표 링크**로 참여하고, 마스터만 이메일 + 비밀번호로 로그인해요.
 누가 누구를 뽑았는지는 마스터를 포함해 아무도 볼 수 없고, 결과가 전송되면 1·2·3등만 자기가 받은 코멘트를 볼 수 있어요.
 
 - 기획 명세: [`docs/SPEC.md`](docs/SPEC.md)
@@ -13,45 +13,41 @@
 | 대상 | 기능 |
 |---|---|
 | 직원 | 개인 링크(`/v/…`)로 접속 → ① 본인을 뺀 모든 동료에게 롤링페이퍼 작성 → ② 최애 3명 선택(같은 1표씩) → 한 번에 제출(수정 불가, 작성 중 내용은 브라우저에 임시 저장). 결과 공유 후 나에게 온 롤링페이퍼 열람 |
-| 마스터 | 메일 로그인, 직원 명단 한 번에 붙여넣기·링크 복사(전체/개별)·링크 재발급, 투표 만들기·시작·마감, 참여율(N/M명), 결과 보기(1~3등과 그들이 받은 롤링페이퍼), 결선투표·공동 1등 확정, 결과 공유(전원에게 알림) |
+| 마스터 | 이메일+비밀번호 로그인, 마스터 비밀번호 설정, 직원 명단 한 번에 붙여넣기·링크 복사(전체/개별)·링크 재발급, 투표 만들기·시작·마감, 참여율(N/M명), 결과 보기(1~3등과 그들이 받은 롤링페이퍼), 결선투표·공동 1등 확정, 결과 공유(전원에게 알림) |
 | 동점 | 1등 동점이면 동점자만 후보로 결선투표(1명 선택, 반복 가능). 2·3등 동점은 공동 순위 |
 
 ## 처음 설정하기
 
 ### 1. Supabase
 1. [supabase.com](https://supabase.com)에서 새 프로젝트를 만들어요 (리전: Northeast Asia (Seoul)).
-2. **SQL Editor**에서 `supabase/migrations/`의 SQL을 번호 순서대로(0001 → 0002 → 0003 → 0004) 실행해요.
+2. **SQL Editor**에서 `supabase/migrations/`의 SQL을 번호 순서대로(0001 → 0002 → 0003 → 0004 → 0005) 실행해요.
 3. `supabase/seed.example.sql`의 이메일을 내 이메일(소문자)로 바꿔 실행해요. 첫 마스터 계정이에요.
-4. **Authentication → URL Configuration**
-   - Site URL: 배포 주소 (로컬만 쓸 땐 `http://localhost:3000`)
-   - Redirect URLs: `http://localhost:3000/auth/callback`, `https://<배포주소>/auth/callback`
-5. **Project Settings → API Keys**에서 publishable key와 secret key를 복사해요.
+   그다음 로컬에서 `npm run set-password`로 첫 마스터 비밀번호를 정해요(이후엔 관리 화면에서 변경).
+4. **Project Settings → API Keys**에서 secret key를 복사해요.
 
-> 기본 메일 발송은 시간당 몇 통으로 제한돼요. 직원이 많다면 **Authentication → Emails → SMTP Settings**에서 회사 메일이나 Resend 같은 SMTP를 연결하세요.
+> 무료 플랜 프로젝트는 일주일 정도 쓰지 않으면 잠들어요. 잠든 직후 첫 요청은 실패할 수 있으니 30초 뒤 다시 시도하세요.
 
 ### 2. 로컬 실행
 ```bash
 npm install
 cp .env.local.example .env.local   # 값 채우기
-openssl rand -base64 32            # → COMMENT_ENCRYPTION_KEY
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"   # → COMMENT_ENCRYPTION_KEY
+npm run set-password               # 첫 마스터 비밀번호
 npm run dev                        # http://localhost:3000
 ```
 
 ### 3. Vercel 배포
 1. [vercel.com](https://vercel.com) → **Add New → Project** → 이 GitHub 레포 선택
-2. **Environment Variables**에 `.env.local`과 같은 값 5개 입력 (`SITE_URL`은 Vercel 주소로)
+2. **Environment Variables**에 `.env.local`과 같은 값 3개 입력
 3. Deploy → 이후 `main`에 push하면 자동 배포
-4. 배포 주소를 Supabase의 Site URL·Redirect URLs에 추가
 
 ## 환경변수
 
 | 이름 | 설명 |
 |---|---|
 | `SUPABASE_URL` | Supabase 프로젝트 URL |
-| `SUPABASE_PUBLISHABLE_KEY` | publishable key (또는 legacy anon key) |
 | `SUPABASE_SECRET_KEY` | secret key (또는 legacy service_role key). **절대 공개 금지** |
-| `COMMENT_ENCRYPTION_KEY` | 코멘트 암호화 키(32바이트 base64). **잃어버리면 코멘트 복구 불가** |
-| `SITE_URL` | 로그인 메일 링크가 돌아올 주소 |
+| `COMMENT_ENCRYPTION_KEY` | 롤링페이퍼 암호화 + 로그인 세션 서명 키(32바이트 base64). **잃어버리면 복구 불가** |
 
 ## 익명성은 이렇게 지켜요
 
@@ -67,7 +63,8 @@ npm run dev                        # http://localhost:3000
 npm run dev     # 개발 서버
 npm run build   # 프로덕션 빌드
 npm run lint    # ESLint
-npm test        # 순위 계산 규칙 테스트
+npm test        # 순위 계산·비밀번호 테스트
+npm run set-password  # 마스터 비밀번호 설정(잊었을 때도)
 ```
 
 ## 폴더 구조

@@ -95,6 +95,8 @@ notifications   (id, user_id, type, poll_id, read_at, created_at)
 
 - 2026-12-11: 롤링페이퍼 방식으로 변경. 1라운드 = 본인 제외 전원에게 롤링페이퍼(한 장 5~300자) + 최애 3픽(이유 없음, 같은 1표). 순위는 픽으로만 산정. [결과 공유] 시 모든 직원이 자기에게 온 롤링페이퍼를 보고 1~3등은 순위도 표시. `messages` 테이블 추가, `submit_votes` 재정의, `close_round`가 메시지도 섞음(0004).
 
+- 2026-12-14: 마스터 로그인을 Supabase 메일 링크 → 이메일+비밀번호로 변경(메일 한도·사내 메일 필터 문제). scrypt 해시(`members.password_hash`, 0005), HMAC 서명 쿠키 세션(7일, 비밀번호 변경 시 무효화), 이메일별 연속 실패 제한. `@supabase/ssr` 제거. 첫 비밀번호는 `npm run set-password`.
+
 ## 11. 구현 메모
 - 브라우저는 Supabase를 직접 호출하지 않는다. 모든 데이터 접근은 서버(secret key)에서만.
 - 라운드 마감(`close_round`) 시 투표함을 새 id·무작위 순서로 다시 기록해 participations와의 저장 순서·트랜잭션 연결을 끊는다.

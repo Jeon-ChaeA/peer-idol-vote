@@ -1,41 +1,20 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// 1) Supabase 세션 쿠키 갱신  2) 로그인하지 않은 사람은 /login으로
-// 직원 개인 링크(/v/...)는 로그인 없이 열린다. 마스터 여부는 각 페이지·Server Action에서 다시 확인.
+// 마스터 로그인 쿠키가 없으면 /login으로. (서명·권한 검증은 각 페이지와 Server Action에서 다시 한다)
+// 직원 개인 링크(/v/...)는 로그인 없이 열린다.
 
 const PUBLIC_PATHS = ["/login", "/auth/", "/v/"];
+const SESSION_COOKIE = "piv_master";
 
-export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
-
-  const supabase = createServerClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll: (cookiesToSet) => {
-          for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
-          response = NextResponse.next({ request });
-          for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
-        },
-      },
-    },
-  );
-
-  const { data } = await supabase.auth.getUser();
+export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p));
+  if (isPublic || request.cookies.has(SESSION_COOKIE)) return NextResponse.next();
 
-  if (!data.user && !isPublic) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
-
-  return response;
+  const url = request.nextUrl.clone();
+  url.pathname = "/login";
+  url.search = "";
+  return NextResponse.redirect(url);
 }
 
 export const config = {

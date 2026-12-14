@@ -4,7 +4,7 @@ import { listMembers, listMemberTokens } from "@/lib/data";
 import { ActionButton } from "@/components/action-button";
 import { CopyButton } from "@/components/copy-button";
 import { FormWithState } from "@/components/form-with-state";
-import { addMember, addMembersBulk, regenerateLink, setMemberActive, setMemberRole } from "../actions";
+import { addMember, addMembersBulk, regenerateLink, setMasterPassword, setMemberActive, setMemberRole } from "../actions";
 import { MasterGate } from "../master-gate";
 
 export default function MembersPage() {
@@ -48,6 +48,26 @@ async function Members() {
         <p className="mt-3 text-xs text-muted">
           같은 이름이 이미 있으면 건너뛰어요. 등록하면 각자의 투표 링크가 자동으로 만들어져요.
         </p>
+      </section>
+
+      <section className="card">
+        <h2 className="text-lg font-bold">마스터 비밀번호</h2>
+        <p className="mt-1 text-sm text-muted">마스터는 이메일과 비밀번호로 로그인해요. 새 마스터를 추가했다면 여기서 비밀번호를 정해 주세요.</p>
+        <FormWithState action={setMasterPassword} className="mt-4 flex flex-wrap gap-3">
+          <select name="memberId" defaultValue={me?.id} className="input w-40">
+            {members
+              .filter((m) => m.role === "master" && m.active)
+              .map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                  {m.id === me?.id ? " (나)" : ""}
+                </option>
+              ))}
+          </select>
+          <input name="password" type="password" required minLength={8} autoComplete="new-password" placeholder="새 비밀번호 (8자 이상)" className="input min-w-0 flex-1" />
+          <input name="password2" type="password" required minLength={8} autoComplete="new-password" placeholder="한 번 더" className="input min-w-0 flex-1" />
+          <button className="btn-primary">저장</button>
+        </FormWithState>
       </section>
 
       <details className="card group">

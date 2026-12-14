@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { createAuthClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { passwordVersion, readSessionValue, SESSION_COOKIE } from "@/lib/session";
 import { db } from "@/lib/supabase/admin";
 
 export type Member = {
@@ -13,21 +14,24 @@ export type Member = {
 
 const MEMBER_COLS = "id, email, name, role, active";
 
-/** 메일 로그인한 마스터. 마스터가 아니거나 미로그인이면 null. 요청당 1회만 조회. */
+/** 비밀번호로 로그인한 마스터. 마스터가 아니거나 미로그인·비밀번호 변경 후면 null. 요청당 1회만 조회. */
 export const getCurrentMaster = cache(async (): Promise<Member | null> => {
-  const auth = await createAuthClient();
-  const { data } = await auth.auth.getUser();
-  const email = data.user?.email?.toLowerCase();
-  if (!email) return null;
+  const store = await cookies();
+  const session = readSessionValue(store.get(SESSION_COOKIE)?.value);
+  if (!session) return null;
 
-  const { data: member } = await db()
+  const { data } = await db()
     .from("members")
-    .select(MEMBER_COLS)
-    .eq("email", email)
+    .select(`${MEMBER_COLS}, password_hash`)
+    .eq("id", session.mid)
     .eq("role", "master")
     .eq("active", true)
     .maybeSingle();
-  return (member as Member | null) ?? null;
+  const row = data as (Member & { password_hash: string | null }) | null;
+  if (!row?.password_hash || passwordVersion(row.password_hash) !== session.pv) return null;
+  const { password_hash: _omit, ...member } = row;
+  void _omit;
+  return member;
 });
 
 const TOKEN_RE = /^[a-f0-9]{64}$/;

@@ -1,7 +1,10 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { cookies } from "next/headers";
 import { assertMaster, AuthError } from "@/lib/auth";
+import { hashPassword, PASSWORD_MIN } from "@/lib/password";
+import { createSessionValue, SESSION_COOKIE, SESSION_DAYS } from "@/lib/session";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/supabase/admin";
 import { countActiveMembers, getOpenRound, getPoll, getStandings, listRounds } from "@/lib/data";
@@ -111,6 +114,42 @@ export async function setMemberRole(memberId: string, role: "master" | "member")
     }
     const { error } = await db().from("members").update({ role }).eq("id", memberId);
     if (error) throw error;
+  });
+}
+
+/** 마스터 비밀번호 설정·변경. 내 비밀번호를 바꾸면 로그인 쿠키도 새로 발급(다른 기기 로그인은 풀림) */
+export async function setMasterPassword(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const me = await assertMaster();
+    const memberId = String(formData.get("memberId") ?? "");
+    const pw = String(formData.get("password") ?? "");
+    const pw2 = String(formData.get("password2") ?? "");
+    if (pw.length < PASSWORD_MIN) return `비밀번호는 ${PASSWORD_MIN}자 이상이어야 해요.`;
+    if (pw !== pw2) return "두 비밀번호가 달라요.";
+
+    const { data: target } = await db()
+      .from("members")
+      .select("id, name, role, email")
+      .eq("id", memberId)
+      .maybeSingle();
+    const t = target as { id: string; name: string; role: string; email: string | null } | null;
+    if (!t || t.role !== "master") return "마스터에게만 비밀번호를 설정할 수 있어요.";
+    if (!t.email) return "로그인용 이메일이 없는 마스터예요.";
+
+    const hash = await hashPassword(pw);
+    const { error } = await db().from("members").update({ password_hash: hash }).eq("id", t.id);
+    if (error) throw error;
+
+    if (t.id === me.id) {
+      (await cookies()).set(SESSION_COOKIE, createSessionValue(me.id, hash), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: SESSION_DAYS * 24 * 60 * 60,
+      });
+    }
+    return { message: `${t.name}님의 비밀번호를 저장했어요.` };
   });
 }
 
