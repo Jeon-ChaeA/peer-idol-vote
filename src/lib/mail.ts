@@ -3,7 +3,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 import { APP_NAME, COMPANY } from "@/lib/brand";
 
 // SMTP로 메일 발송. 회사 메일 서버, Gmail(앱 비밀번호), Resend SMTP 등 어떤 SMTP든 쓸 수 있다.
-// 필요한 환경변수: SMTP_HOST, SMTP_PORT(기본 587), SMTP_USER, SMTP_PASS, MAIL_FROM
+// 필요한 환경변수: SMTP_HOST, SMTP_PORT(기본 587), SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_FROM_NAME(선택)
 
 export function isMailConfigured(): boolean {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
@@ -18,7 +18,8 @@ function getTransport() {
       host: process.env.SMTP_HOST,
       port,
       secure: port === 465,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      // Gmail 앱 비밀번호는 "abcd efgh ijkl mnop"처럼 띄어 써서 주므로 공백을 뺀다
+      auth: { user: process.env.SMTP_USER, pass: (process.env.SMTP_PASS ?? "").replace(/\s+/g, "") },
     });
   }
   return transport;
@@ -27,9 +28,10 @@ function getTransport() {
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export async function sendCodeMail(to: string, name: string, code: string): Promise<void> {
-  const from = process.env.MAIL_FROM ?? process.env.SMTP_USER!;
+  const from = (process.env.MAIL_FROM || process.env.SMTP_USER!).replace(/^.*<|>.*$/g, "").trim();
+  const fromName = (process.env.MAIL_FROM_NAME || APP_NAME).replace(/["\r\n]/g, "");
   await getTransport().sendMail({
-    from: `"${APP_NAME}" <${from.replace(/^.*<|>.*$/g, "")}>`,
+    from: `"${fromName}" <${from}>`,
     to,
     subject: `[${APP_NAME}] 인증번호 ${code}`,
     text: `${name}님, ${APP_NAME} 인증번호는 ${code} 입니다.\n10분 안에 입력해 주세요. 본인이 요청하지 않았다면 이 메일은 무시해도 돼요.\n\n${COMPANY}`,

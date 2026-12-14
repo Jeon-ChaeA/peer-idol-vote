@@ -48,7 +48,7 @@ npm run dev                        # http://localhost:3000
 | `SUPABASE_URL` | Supabase 프로젝트 URL |
 | `SUPABASE_SECRET_KEY` | secret key (또는 legacy service_role key). **절대 공개 금지** |
 | `COMMENT_ENCRYPTION_KEY` | 롤링페이퍼 암호화 + 로그인 세션·인증번호 서명 키(32바이트 base64). **잃어버리면 복구 불가** |
-| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `MAIL_FROM` | 직원 인증번호 메일 발송용 SMTP. 비워 두면 로컬 개발 모드에서만 인증번호를 화면에 표시(배포 환경에선 필수) |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `MAIL_FROM` `MAIL_FROM_NAME` | 직원 인증번호 메일 발송용 SMTP. 비워 두면 로컬 개발 모드에서만 인증번호를 화면에 표시(배포 환경에선 필수) |
 
 ## 익명성은 이렇게 지켜요
 
