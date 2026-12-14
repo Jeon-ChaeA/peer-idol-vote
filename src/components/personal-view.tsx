@@ -52,8 +52,9 @@ export async function PersonalView({ me, token }: { me: Member | null; token: st
       <header>
         <span className="pill">익명 롤링페이퍼</span>
         <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">{APP_NAME}</h1>
+        <p className="mt-2 text-lg font-semibold text-coral">{APP_TAGLINE}</p>
         <p className="mt-3 text-soft">
-          {me.name}님, {APP_TAGLINE}. 동료들에게도 마음을 전해 주세요.
+          {me.name}님, 안녕하세요. 동료들에게 마음을 한 장씩 담아 전해 주세요.
         </p>
       </header>
 
