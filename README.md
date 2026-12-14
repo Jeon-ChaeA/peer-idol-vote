@@ -37,9 +37,13 @@ npm run dev                        # http://localhost:3000
 ```
 
 ### 3. Vercel 배포
-1. [vercel.com](https://vercel.com) → **Add New → Project** → 이 GitHub 레포 선택
-2. **Environment Variables**에 `.env.local`과 같은 값 입력 (SMTP 포함)
-3. Deploy → 이후 `main`에 push하면 자동 배포
+1. [vercel.com](https://vercel.com) → **Add New → Project** → 이 GitHub 레포 선택 (Vercel GitHub 앱 설치 필요)
+2. 프로젝트 **Settings → Environment Variables → Add Environment Variable → Import .env**에서
+   `.env.local` 파일을 선택하고 Type은 **Secret**, Environment는 **Production**으로 저장
+   (CLI를 쓸 수 있으면 `npx vercel link` 후 `npm run vercel-env`도 돼요. Windows 사용자·컴퓨터 이름에
+   한글이 있으면 Vercel CLI 로그인이 실패해요)
+3. `main`에 push하면 자동 배포. 함수는 서울 리전(`vercel.json`의 `icn1`)에서 돌아요.
+4. `COMMENT_ENCRYPTION_KEY`는 로컬과 **같은 값**이어야 기존 롤링페이퍼를 읽을 수 있어요.
 
 ## 환경변수
 
@@ -66,6 +70,7 @@ npm run build   # 프로덕션 빌드
 npm run lint    # ESLint
 npm test        # 순위 계산·비밀번호 테스트
 npm run set-password  # 마스터 비밀번호 설정(잊었을 때도)
+npm run vercel-env    # .env.local 값을 Vercel Production에 등록
 ```
 
 ## 폴더 구조
