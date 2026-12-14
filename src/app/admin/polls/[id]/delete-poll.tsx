@@ -1,20 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState, useState } from "react";
 import { Trash, Warning } from "@phosphor-icons/react";
 import { deletePoll, type ActionResult } from "../../actions";
 
 /** 투표 삭제 영역. 데이터가 있는 투표는 제목을 똑같이 입력해야 버튼이 켜진다. */
 export function DeletePoll({ pollId, title, hasData }: { pollId: string; title: string; hasData: boolean }) {
-  const router = useRouter();
   const [state, action, pending] = useActionState<ActionResult, FormData>(deletePoll.bind(null, pollId), {});
   const [typed, setTyped] = useState("");
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (state.ok) router.replace("/admin");
-  }, [state.ok, router]);
 
   if (!open) {
     return (

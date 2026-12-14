@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { assertMaster, AuthError } from "@/lib/auth";
 import { hashPassword, PASSWORD_MIN } from "@/lib/password";
 import { createSessionValue, SESSION_COOKIE, SESSION_DAYS } from "@/lib/session";
@@ -196,17 +197,24 @@ export async function createPoll(_prev: ActionResult, formData: FormData): Promi
  * 준비 상태가 아니면(데이터가 있으면) 투표 제목을 똑같이 입력해야 지운다.
  */
 export async function deletePoll(pollId: string, _prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return run(async () => {
+  // 지운 뒤 화면을 새로 그리면 "투표를 찾을 수 없어요"가 먼저 떠서, 공통 래퍼(run) 대신 바로 목록으로 보낸다
+  try {
+    await assertMaster();
     const poll = await getPoll(pollId);
-    if (!poll) return "이미 삭제된 투표예요.";
-    if (poll.status !== "draft") {
-      const typed = String(formData.get("confirmTitle") ?? "").trim();
-      if (typed !== poll.title.trim()) return "투표 제목을 똑같이 입력해야 삭제할 수 있어요.";
+    if (poll) {
+      if (poll.status !== "draft") {
+        const typed = String(formData.get("confirmTitle") ?? "").trim();
+        if (typed !== poll.title.trim()) return { error: "투표 제목을 똑같이 입력해야 삭제할 수 있어요." };
+      }
+      const { error } = await db().from("polls").delete().eq("id", pollId);
+      if (error) throw error;
     }
-    const { error } = await db().from("polls").delete().eq("id", pollId);
-    if (error) throw error;
-    return { message: "deleted" };
-  });
+  } catch (e) {
+    if (e instanceof AuthError) return { error: e.message };
+    console.error(e);
+    return { error: "삭제하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+  redirect("/admin");
 }
 
 export async function openPoll(pollId: string): Promise<ActionResult> {
