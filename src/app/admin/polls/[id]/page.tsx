@@ -76,7 +76,7 @@ async function PollDetail({
         {poll.status === "draft" && (
           <>
             <p className="text-sm text-muted">시작하면 활성 직원 모두가 투표할 수 있어요.</p>
-            <div className="grid gap-2.5 xs:grid-cols-2 sm:max-w-lg sm:gap-3">
+            <div className="grid gap-2.5 ph:grid-cols-2 sm:max-w-lg sm:gap-3">
               <ActionButton fill action={openPoll.bind(null, id)} variant="primary" confirmText="투표를 시작할까요?">
                 투표 시작
               </ActionButton>
@@ -107,7 +107,7 @@ async function PollDetail({
               </div>
               <p className="mt-2 text-xs text-muted">누가 참여했는지는 표시하지 않아요.</p>
             </div>
-            <div className="grid gap-2.5 xs:grid-cols-2 sm:max-w-lg sm:gap-3">
+            <div className="grid gap-2.5 ph:grid-cols-2 sm:max-w-lg sm:gap-3">
               {me && tokens[me.id] && (
                 <Link href={`/v/${tokens[me.id]}`} className="btn-secondary w-full sm:w-auto">
                   내 링크로 투표하기
@@ -133,7 +133,7 @@ async function PollDetail({
             <p className="text-sm text-muted">
               결선투표를 열면 동점자만 후보로 올라가고 전 직원이 다시 투표해요. 동점자 본인은 자기를 뽑을 수 없어요.
             </p>
-            <div className="grid gap-2.5 xs:grid-cols-2 sm:max-w-lg sm:gap-3">
+            <div className="grid gap-2.5 ph:grid-cols-2 sm:max-w-lg sm:gap-3">
               <ActionButton
                 fill
                 action={startRunoff.bind(null, id)}
@@ -162,7 +162,7 @@ async function PollDetail({
             <p className="text-sm text-muted">
               순위가 확정되었어요. 결과를 확인한 뒤 [결과 공유]를 누르면 모든 직원이 자기에게 온 롤링페이퍼를 보고, 1·2·3등에게는 순위도 알려져요.
             </p>
-            <div className="grid gap-2.5 xs:grid-cols-2 sm:max-w-lg sm:gap-3">
+            <div className="grid gap-2.5 ph:grid-cols-2 sm:max-w-lg sm:gap-3">
               {!showResults && (
                 <Link href={`/admin/polls/${id}?results=1`} className="btn-secondary w-full sm:w-auto">
                   결과 보기

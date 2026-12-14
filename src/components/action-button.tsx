@@ -11,6 +11,7 @@ export function ActionButton({
   variant = "secondary",
   small = false,
   fill = false,
+  className = "",
 }: {
   action: () => Promise<Result>;
   children: React.ReactNode;
@@ -19,6 +20,8 @@ export function ActionButton({
   small?: boolean;
   /** 부모 칸을 가득 채움 (폰에서 2열 버튼 그리드용) */
   fill?: boolean;
+  /** 버튼에 덧붙일 클래스 (예: 큰 화면에서 폭 되돌리기) */
+  className?: string;
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +31,7 @@ export function ActionButton({
       <button
         type="button"
         disabled={pending}
-        className={`btn-${variant} ${small ? "btn-sm" : ""} ${fill ? "w-full" : ""}`}
+        className={`btn-${variant} ${small ? "btn-sm" : ""} ${fill ? "w-full" : ""} ${className}`}
         onClick={() => {
           if (confirmText && !confirm(confirmText)) return;
           setError(null);

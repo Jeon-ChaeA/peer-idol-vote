@@ -74,7 +74,7 @@ body {
 
 /* 버튼: 손가락 터치 최소 44px 높이 */
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] px-5 py-2.5 text-[15px] font-bold transition select-none disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:py-3;
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] px-5 py-2.5 text-[15px] font-bold whitespace-nowrap transition select-none disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:py-3;
 }
 
 @layer components {

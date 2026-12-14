@@ -10,12 +10,14 @@ export function CopyButton({
   label = "링크 복사",
   primary = false,
   fill = false,
+  className = "",
 }: {
   path?: string;
   lines?: { name: string; path: string }[];
   label?: string;
   primary?: boolean;
   fill?: boolean;
+  className?: string;
 }) {
   const [done, setDone] = useState(false);
 
@@ -34,7 +36,7 @@ export function CopyButton({
   }
 
   return (
-    <button type="button" onClick={copy} className={`${primary ? "btn-primary" : "btn-secondary"} btn-sm ${fill ? "w-full" : ""}`}>
+    <button type="button" onClick={copy} className={`${primary ? "btn-primary" : "btn-secondary"} btn-sm ${fill ? "w-full" : ""} ${className}`}>
       {done ? <Check size={14} weight="bold" /> : <LinkSimple size={14} weight="bold" />}
       {done ? "복사됨" : label}
     </button>

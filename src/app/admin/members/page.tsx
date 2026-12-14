@@ -94,12 +94,13 @@ async function Members() {
       <section className="card">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-bold sm:text-lg">
-            직원 목록 <span className="ml-1 text-sm font-normal text-muted">활성 {active.length}명</span>
+            직원 목록 <span className="ml-1 text-sm font-normal whitespace-nowrap text-muted">활성 {active.length}명</span>
           </h2>
           {active.length > 0 && (
             <CopyButton
               primary
               fill
+              className="sm:w-auto"
               label="전체 링크 한 번에 복사"
               lines={active.map((m) => ({ name: m.name, path: linkOf(m.id) }))}
             />
@@ -131,7 +132,7 @@ async function Members() {
                   <p className="mt-0.5 text-xs text-white/30">이메일 없음 · 개인 링크로 참여</p>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-2 xs:gap-2.5 md:flex md:shrink-0 md:gap-2">
+              <div className="grid grid-cols-2 gap-2 xs:gap-2.5 md:shrink-0 md:grid-cols-[repeat(4,auto)] md:gap-2">
                 {m.active && <CopyButton fill path={linkOf(m.id)} />}
                 {m.active && (
                   <ActionButton
